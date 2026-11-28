@@ -1,0 +1,85 @@
+{
+  "detectedAt": "<TIMESTAMP_MS>",
+  "hardware": {
+    "at": "<TIMESTAMP_MS>",
+    "pc": {
+      "vendor": "<VENDOR>",
+      "model": "<MODEL>"
+    },
+    "cpu": {
+      "name": "<CPU>",
+      "cores": 10,
+      "threads": 16,
+      "ghz": 2.3
+    },
+    "ramGB": 16,
+    "ramFreeGB": 5.3,
+    "ramSticks": [
+      8,
+      8
+    ],
+    "gpu": {
+      "names": [
+        "<DISPLAY>",
+        "<GPU>"
+      ],
+      "vramGB": 8,
+      "nvidia": {
+        "name": "<GPU>",
+        "vramMB": 8192,
+        "driver": "<DRIVER>"
+      }
+    },
+    "disk": [
+      {
+        "drive": "C:",
+        "totalGB": 476.7,
+        "freeGB": 290
+      },
+      {
+        "drive": "D:",
+        "totalGB": 953.9,
+        "freeGB": 265.4
+      },
+      {
+        "drive": "E:",
+        "totalGB": 953.9,
+        "freeGB": 347.5
+      },
+      {
+        "drive": "F:",
+        "totalGB": 931.5,
+        "freeGB": 424.7
+      }
+    ],
+    "os": {
+      "caption": "Microsoft Windows 11 家庭中文版",
+      "version": "10.0.22621"
+    }
+  },
+  "plan": {
+    "viable": false,
+    "reasons": [
+      "内存不足 32GB（专家需进 RAM）时，不建议启用 Strata。"
+    ],
+    "warns": [],
+    "tier": "省显存档（IQ2_XS，最低画质）",
+    "quant": "IQ2_XS",
+    "quantLabel": "省显存档（IQ2_XS，最低画质）",
+    "cached": "极少专家常驻，主要靠 RAM+SSD 兜底",
+    "tps": "约 30–60 tok/s（低画质，受 RAM/SSD 带宽限制）",
+    "gpu": "<DISPLAY> / <GPU>（8GB）",
+    "needs": {
+      "ramGB": 32,
+      "diskGB": 80
+    },
+    "notes": [
+      "Strata 只跑 Qwen3.8-Flash-Next (125B MoE) 一个模型（CUDA kernel 为该架构定制，不能换别的模型）。",
+      "约 29GB 的 n-gram 查找表常驻 SSD，所以系统盘要有空间且别太慢。",
+      "显存越大越好——本机 8GB 对应「省显存档（IQ2_XS，最低画质）」，更多专家常驻显存会更顺；往上没有封顶。"
+    ],
+    "launch": "@echo off\r\nchcp 65001 >nul\r\nrem ============================================================\r\nrem Strata 启动脚本（由 adapter\\strata.mjs 按本机 8GB 显存生成）\r\nrem 量化档位：IQ2_XS（省显存档（IQ2_XS，最低画质））\r\nrem 监听：http://127.0.0.1:8080  （OpenAI 兼容 /v1，Anthropic 兼容 /v1/messages）\r\nrem 首次会下载约 80GB 模型，断网/空间不足会失败；下载中断重跑本脚本即可续传。\r\nrem ============================================================\r\nset STRATA_PORT=8080\r\nset STRATA_QUANT=IQ2_XS\r\n\r\nrem —— 下面这条按你实际安装 Strata 的位置改 ——\r\nset STRATA_HOME=%LOCALAPPDATA%\\Strata\r\nif not exist \"%STRATA_HOME%\\START-HERE.bat\" (\r\n  echo 没找到 Strata：先去 https://github.com/Niko1221/Strata 一键安装（Windows 跑 install.bat）\r\n  echo 装好后把上面的 STRATA_HOME 改成你的 Strata 目录，再重跑本脚本。\r\n  pause & exit /b 1\r\n)\r\ncd /d \"%STRATA_HOME%\"\r\nrem Strata 用 SETUP.bat 选量化并启动；把量化档位透传进去（具体参数以 Strata 版本为准）\r\ncall SETUP.bat --quant %STRATA_QUANT% --port %STRATA_PORT%\r\npause"
+  },
+  "model": "Qwen3.8-Flash-Next (125B MoE)",
+  "port": 8080
+}

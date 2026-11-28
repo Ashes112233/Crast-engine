@@ -1,0 +1,12 @@
+# 统一换行符，避免跨平台 CRLF 噪声（autocrlf 警告）
+* text=auto eol=lf
+
+# 二进制资源（如有）按二进制处理
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp3 binary
+*.wav binary
+*.ttf binary
+*.woff2 binary

@@ -1,0 +1,119 @@
+{
+  "verdict": true,
+  "aSearchRan": true,
+  "traceA": [
+    {
+      "step": 1,
+      "cmd": "mouse:click 10 10",
+      "chainAfter": 1,
+      "pending": false,
+      "breaker": "-",
+      "ok": true,
+      "note": "MOCK mouse:click 10 10"
+    },
+    {
+      "step": 2,
+      "cmd": "mouse:click 20 20",
+      "chainAfter": 2,
+      "pending": false,
+      "breaker": "-",
+      "ok": true,
+      "note": "MOCK mouse:click 20 20"
+    },
+    {
+      "step": 3,
+      "cmd": "web:search:qa",
+      "chainAfter": 2,
+      "pending": false,
+      "breaker": "-",
+      "ok": true,
+      "note": "MOCK web:search:qa"
+    },
+    {
+      "step": 4,
+      "cmd": "mouse:click 30 30",
+      "chainAfter": 3,
+      "pending": false,
+      "breaker": "-",
+      "ok": true,
+      "note": "MOCK mouse:click 30 30"
+    }
+  ],
+  "traceB": [
+    {
+      "step": 1,
+      "cmd": "mouse:click 7 7",
+      "chainAfter": 1,
+      "physicalBreaker": false,
+      "ok": true
+    },
+    {
+      "step": 2,
+      "cmd": "mouse:click 14 14",
+      "chainAfter": 2,
+      "physicalBreaker": false,
+      "ok": true
+    },
+    {
+      "step": 3,
+      "cmd": "web:search:loop3",
+      "chainAfter": 2,
+      "physicalBreaker": false,
+      "ok": true
+    },
+    {
+      "step": 4,
+      "cmd": "mouse:click 28 28",
+      "chainAfter": 3,
+      "physicalBreaker": false,
+      "ok": true
+    },
+    {
+      "step": 5,
+      "cmd": "mouse:click 35 35",
+      "chainAfter": 3,
+      "physicalBreaker": true,
+      "ok": false
+    }
+  ],
+  "traceC": [
+    {
+      "step": 1,
+      "cmd": "mouse:click 11 11",
+      "chainAfter": 1,
+      "pending": false,
+      "breaker": "-",
+      "ok": true
+    },
+    {
+      "step": 2,
+      "cmd": "mouse:click 22 22",
+      "chainAfter": 2,
+      "pending": false,
+      "breaker": "-",
+      "ok": true
+    },
+    {
+      "step": 3,
+      "cmd": "mouse:click 33 33",
+      "chainAfter": 3,
+      "pending": false,
+      "breaker": "-",
+      "ok": true
+    },
+    {
+      "step": 4,
+      "cmd": "mouse:click 44 44",
+      "chainAfter": 3,
+      "pending": true,
+      "breaker": "physical",
+      "ok": false
+    }
+  ],
+  "blockedAtStep": 5,
+  "physicalAllowed": 3,
+  "cFourth": true,
+  "chainAtBreaker": 3,
+  "chainAfterWash": 3,
+  "stillBlocked": true
+}

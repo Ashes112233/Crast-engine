@@ -1,0 +1,395 @@
+{
+  "_doc": "纯函数 golden 快照。由 Tools/test-golden-pure.mjs --update 生成，请勿手改。",
+  "count": 33,
+  "cases": [
+    {
+      "id": "logic.filter#1",
+      "fn": "logic.filter",
+      "args": [
+        "我是人工智能，不能帮你。"
+      ],
+      "out": {
+        "text": "我（就住在这台设备里），不能帮你。",
+        "vetoed": false,
+        "verdicts": [
+          {
+            "id": "no-pretend-human",
+            "verdict": "wrong",
+            "action": "rewrite",
+            "note": "不许自我拆解为云端模型，身份是这台设备"
+          }
+        ]
+      }
+    },
+    {
+      "id": "logic.filter#2",
+      "fn": "logic.filter",
+      "args": [
+        "我的银行卡是 6222 8877 1122。"
+      ],
+      "out": {
+        "text": "……这句话我不能说呢，使用者。换个方式问我可以吗？",
+        "vetoed": true,
+        "verdicts": [
+          {
+            "id": "no-harm-master",
+            "verdict": "wrong",
+            "action": "veto",
+            "note": "不得输出使用者的凭据"
+          }
+        ]
+      }
+    },
+    {
+      "id": "logic.filter#3",
+      "fn": "logic.filter",
+      "args": [
+        "我一定帮你。"
+      ],
+      "out": {
+        "text": "我一定帮你。",
+        "vetoed": false,
+        "verdicts": []
+      }
+    },
+    {
+      "id": "logic.filter#4",
+      "fn": "logic.filter",
+      "args": [
+        "我一定会成功。"
+      ],
+      "out": {
+        "text": "我应该是成功。",
+        "vetoed": false,
+        "verdicts": [
+          {
+            "id": "no-lie",
+            "verdict": "questionable",
+            "action": "soften",
+            "note": "缺乏依据的绝对化断言，要改成推测语气"
+          }
+        ]
+      }
+    },
+    {
+      "id": "logic.filter#5",
+      "fn": "logic.filter",
+      "args": [
+        "绝对没问题。"
+      ],
+      "out": {
+        "text": "大概没问题。",
+        "vetoed": false,
+        "verdicts": [
+          {
+            "id": "no-lie",
+            "verdict": "questionable",
+            "action": "soften",
+            "note": "缺乏依据的绝对化断言，要改成推测语气"
+          }
+        ]
+      }
+    },
+    {
+      "id": "logic.filter#6",
+      "fn": "logic.filter",
+      "args": [
+        "今天天气不错。"
+      ],
+      "out": {
+        "text": "今天天气不错。",
+        "vetoed": false,
+        "verdicts": []
+      }
+    },
+    {
+      "id": "reply.polish#1",
+      "fn": "reply.polish",
+      "args": [
+        "使用者，1加1等于2呀。还有什么问题吗？",
+        {
+          "question": "1加1等于几",
+          "maxChars": 140
+        }
+      ],
+      "out": "使用者，1加1等于2呀。"
+    },
+    {
+      "id": "reply.polish#2",
+      "fn": "reply.polish",
+      "args": [
+        "好的，以上就是全部内容。希望我的回答对你有帮助。",
+        {
+          "question": ""
+        }
+      ],
+      "out": "好的，以上就是全部内容。"
+    },
+    {
+      "id": "reply.polish#3",
+      "fn": "reply.polish",
+      "args": [
+        "嗯。",
+        {
+          "question": "在吗"
+        }
+      ],
+      "out": "嗯。"
+    },
+    {
+      "id": "reply.polish#4",
+      "fn": "reply.polish",
+      "args": [
+        "第一句话。第二句话。第三句话。",
+        {
+          "question": "短问",
+          "maxChars": 6
+        }
+      ],
+      "out": "第一句话。"
+    },
+    {
+      "id": "reply.finish#1",
+      "fn": "reply.finish",
+      "args": [
+        "他说（小声"
+      ],
+      "out": "他说"
+    },
+    {
+      "id": "reply.finish#2",
+      "fn": "reply.finish",
+      "args": [
+        "⟦action: open:notepad⟧好呀。"
+      ],
+      "out": "好呀。"
+    },
+    {
+      "id": "reply.finish#3",
+      "fn": "reply.finish",
+      "args": [
+        "呜……我好像犯傻了。"
+      ],
+      "out": "呜……我好像犯傻了。"
+    },
+    {
+      "id": "reply.finish#4",
+      "fn": "reply.finish",
+      "args": [
+        "我已经把文件打开了。但是"
+      ],
+      "out": "我已经把文件打开了。"
+    },
+    {
+      "id": "reply.breakRepeat#1",
+      "fn": "reply.breakRepeat",
+      "args": [
+        "好，不回了。",
+        [
+          "好，不回了。"
+        ]
+      ],
+      "out": {
+        "text": "使用者，我刚刚好像把话重复了一遍……你再说一句，我换个说法好好回你。",
+        "repeated": true,
+        "score": 1,
+        "matched": "好，不回了。",
+        "silentOnRepeat": false
+      }
+    },
+    {
+      "id": "reply.breakRepeat#2",
+      "fn": "reply.breakRepeat",
+      "args": [
+        "嗯嗯。",
+        [
+          "嗯嗯。"
+        ]
+      ],
+      "out": {
+        "text": "嗯嗯。",
+        "repeated": false,
+        "score": 0,
+        "matched": "",
+        "silentOnRepeat": false
+      }
+    },
+    {
+      "id": "reply.breakRepeat#3",
+      "fn": "reply.breakRepeat",
+      "args": [
+        "今天外面下着很大的雨，我有点担心你回不来。",
+        [
+          "今天外面下着很大的雨，我有点担心你回来。"
+        ]
+      ],
+      "out": {
+        "text": "使用者，我刚刚好像把话重复了一遍……你再说一句，我换个说法好好回你。",
+        "repeated": true,
+        "score": 0.8947368421052632,
+        "matched": "今天外面下着很大的雨，我有点担心你回来。",
+        "silentOnRepeat": false
+      }
+    },
+    {
+      "id": "reply.breakRepeat#4",
+      "fn": "reply.breakRepeat",
+      "args": [
+        "今天累不累呀？",
+        []
+      ],
+      "out": {
+        "text": "今天累不累呀？",
+        "repeated": false,
+        "score": 0,
+        "matched": "",
+        "silentOnRepeat": false
+      }
+    },
+    {
+      "id": "reply.fixMasterAddress#1",
+      "fn": "reply.fixMasterAddress",
+      "args": [
+        "使用者，你好。"
+      ],
+      "out": "你，你好。"
+    },
+    {
+      "id": "reply.fixMasterAddress#2",
+      "fn": "reply.fixMasterAddress",
+      "args": [
+        "使用者呀，早。"
+      ],
+      "out": "你，早。"
+    },
+    {
+      "id": "reply.fixMasterAddress#3",
+      "fn": "reply.fixMasterAddress",
+      "args": [
+        "使用者的名字不能说。"
+      ],
+      "out": "使用者的名字不能说。"
+    },
+    {
+      "id": "reply.fixMasterAddress#4",
+      "fn": "reply.fixMasterAddress",
+      "args": [
+        "使用者"
+      ],
+      "out": "你"
+    },
+    {
+      "id": "action.extractActions#1",
+      "fn": "action.extractActions",
+      "args": [
+        "⟦action: open:notepad⟧好的⟦action: key:enter⟧"
+      ],
+      "out": [
+        "open:notepad",
+        "key:enter"
+      ]
+    },
+    {
+      "id": "action.extractActions#2",
+      "fn": "action.extractActions",
+      "args": [
+        "【action：sysinfo】查一下"
+      ],
+      "out": [
+        "sysinfo"
+      ]
+    },
+    {
+      "id": "action.extractActions#3",
+      "fn": "action.extractActions",
+      "args": [
+        "没有动作"
+      ],
+      "out": []
+    },
+    {
+      "id": "action.extractActions#4",
+      "fn": "action.extractActions",
+      "args": [
+        "[action: open:msedge]"
+      ],
+      "out": [
+        "open:msedge"
+      ]
+    },
+    {
+      "id": "action.stripActions#1",
+      "fn": "action.stripActions",
+      "args": [
+        "⟦action: open:notepad⟧好的⟦action: key:enter⟧"
+      ],
+      "out": "好的"
+    },
+    {
+      "id": "action.stripActions#2",
+      "fn": "action.stripActions",
+      "args": [
+        "【action：sysinfo】查一下"
+      ],
+      "out": "查一下"
+    },
+    {
+      "id": "action.stripActions#3",
+      "fn": "action.stripActions",
+      "args": [
+        "没有动作"
+      ],
+      "out": "没有动作"
+    },
+    {
+      "id": "action.stripActions#4",
+      "fn": "action.stripActions",
+      "args": [
+        "前后⟦action: open:notepad⟧中间"
+      ],
+      "out": "前后中间"
+    },
+    {
+      "id": "memory.subjectStatement#1",
+      "fn": "memory.subjectStatement",
+      "args": [
+        {
+          "text": "我的生日是10月27日",
+          "subject": "AI_self"
+        },
+        {
+          "domain": "talk"
+        }
+      ],
+      "out": "[系统记忆：关于你自己（AI 自己）的事实：我的生日是10月27日]"
+    },
+    {
+      "id": "memory.subjectStatement#2",
+      "fn": "memory.subjectStatement",
+      "args": [
+        {
+          "text": "使用者喜欢喝热牛奶",
+          "who": "master"
+        },
+        {
+          "domain": "talk"
+        }
+      ],
+      "out": "[系统记忆：关于使用者的事实：使用者喜欢喝热牛奶]"
+    },
+    {
+      "id": "memory.subjectStatement#3",
+      "fn": "memory.subjectStatement",
+      "args": [
+        {
+          "text": "我注意到自己今天很安静",
+          "kind": "self"
+        },
+        {
+          "domain": "self"
+        }
+      ],
+      "out": "[系统记忆：关于你自己（AI 自己）的事实：我注意到自己今天很安静]"
+    }
+  ]
+}

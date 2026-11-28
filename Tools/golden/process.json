@@ -1,0 +1,36 @@
+{
+  "_doc": "processCore golden 快照。由 Tools/test-golden-process.mjs --update 生成，请勿手改。",
+  "count": 3,
+  "cases": [
+    {
+      "id": "hello",
+      "input": "你好",
+      "out": {
+        "text": "使用者好呀，我在这儿呢。",
+        "emotion": "calm",
+        "actions": [],
+        "pending": []
+      }
+    },
+    {
+      "id": "my-name",
+      "input": "我叫阿岚",
+      "out": {
+        "text": "阿岚，我记下啦。",
+        "emotion": "calm",
+        "actions": [],
+        "pending": []
+      }
+    },
+    {
+      "id": "tired",
+      "input": "今天好累",
+      "out": {
+        "text": "累了就先歇一会儿吧，我陪着你。",
+        "emotion": "calm",
+        "actions": [],
+        "pending": []
+      }
+    }
+  ]
+}

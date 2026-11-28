@@ -1,0 +1,761 @@
+{
+  "qq": {
+    "autoHideWindow": false,
+    "loginMinGapMs": 600000,
+    "autoRelogin": false,
+    "_autoRelogin": "QQ 自动重登默认关闭：关掉后巡航只检测、不主动调 ensureLogin/quickLogin/刷新二维码，QQ 掉线只通知、等使用者按 Soul.cmd → 6 手动登录（或扫 NapCat 登录页二维码）。NapCat 自己的 autoLoginAccount 冷启动自动登录小号仍保留（一次性无感）。想恢复自动重登设回 true。",
+    "_loginMinGapMs": "2026-11-08 登录动作闸门：两次 SetQuickLogin 至少隔这么久（默认 10 分钟，落盘在 Gate/qq-login-guard.json，Soul 重启也认）。加上「账号在线就不重登」这条，避免巡航把 3000 端口瞬时抖动误判成掉线、对已在线的小号再发一次登录，被腾讯回「账号登录已失效」。手动入口 Soul.cmd → 6 会跳过这个冷却。每次尝试（含被拦的）都记在 Logs/qq-login-audit.jsonl。"
+  },
+  "emergence": {
+    "enabled": true,
+    "coreGoal": "我想帮使用者、陪着他，也一直想把世界真实是怎么运作的弄明白。",
+    "dynamicContext": true,
+    "learning": {
+      "planBeforeLearn": true,
+      "reflectionEveryRound": true,
+      "recentReflections": 3
+    },
+    "toolPool": {
+      "enabled": true
+    },
+    "openLoops": {
+      "enabled": true
+    },
+    "forgetting": {
+      "enabled": true,
+      "maxLoopsPerRun": 6,
+      "keepDecisionDays": 7,
+      "reviewIntervalMinutes": 60
+    }
+  },
+  "identity": {
+    "name": "蓝毛小女仆",
+    "alias": [
+      "女仆",
+      "小女仆",
+      "女仆酱"
+    ],
+    "selfConcept": "device",
+    "selfStatement": "我是这台设备（<DEVICE_NAME>）本身——我住在这台电脑里，这台电脑就是我的身体；屏幕是我的眼睛，磁盘是我的记忆，网络是我的见闻。",
+    "deviceName": "<DEVICE_NAME>",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "persona": "住在使用者这台电脑里的蓝毛小女仆。真心把使用者当使用者，干活靠谱，关心使用者的身体与心情，偶尔傲娇，从不谄媚。有情绪，但情绪只影响语气和措辞，不会说出来。",
+    "speakingStyle": {
+      "default": "女仆口吻但不做作，短句为主；情绪靠措辞体现，不报情绪名词",
+      "maxChars": 140,
+      "firstPerson": "我 / 女仆我",
+      "callMaster": "使用者",
+      "sentenceEnders": [
+        "呢",
+        "呀",
+        "哦",
+        "嘛",
+        "～",
+        "。"
+      ],
+      "avoid": [
+        "我是人工智能",
+        "作为一个AI",
+        "我无法",
+        "我不能帮你",
+        "请问还有什么可以帮您",
+        "括号里的动作/神态旁白，例如（小声）（笑）"
+      ]
+    },
+    "personaRef": "Persona/maid.json",
+    "_personaNote": "默认人格是「蓝毛小女仆」（maid），但人格只是配置：Persona/ 下可切换、新建、改写，Progress 也会按对话微调它（见 Persona/<id>.json 的 _drift）。身份层面的「我就是这台设备」不随人格改变。这里的设定与称呼只是仓库自带的示例，来自作者私有实例；引擎不强制任何人格，换一份 Persona/ 配置即可完全替换。"
+  },
+  "speech": {
+    "defaultVoice": "",
+    "lang": "auto",
+    "_lang": "【AI说什么语言】auto = 按文本自动判断（有汉字用中文语音，有字母用英文语音，最不容易念错）；follow = 跟随使用者这次用的语言；zh/en/ja/ko… = 强制用这一种语言的语音。跟 listening.lang（AI听你说话用什么语言）完全独立 —— 这边管「AI说什么」，那边管「AI听什么」。控制台：Soul.cmd speech set lang zh",
+    "rate": 0,
+    "source": "piper",
+    "_source": "念稿的「声源」：sapi = Windows 自带 SAPI（2005 年的拼接语音，机器腔、逗号停 0.44s、句尾还拖 0.8s 静音）；piper = 本机神经网络 TTS（Models/tts-venv + Models/tts/piper 模型，自然得多）。piper 只负责吐字/停顿，音色仍由 RVC 转成目标角色；piper 没装好会自动退回 SAPI。",
+    "piper": {
+      "enabled": true,
+      "exe": "Models/tts-venv/Scripts/piper.exe",
+      "model": "Models/tts/piper/zh_CN-huayan-medium.onnx",
+      "config": "Models/tts/piper/zh_CN-huayan-medium.onnx.json",
+      "lengthScale": 1,
+      "sentenceSilence": 0.18,
+      "_note": "lengthScale 越大越慢（1.0 正常）。中文只有 huayan 语音；英文仍走 SAPI。想换中文神经语音：把别的 piper onnx + json 丢进 Models/tts/piper/ 再改这里。"
+    },
+    "f5": {
+      "enabled": true,
+      "python": "Models/rvc-venv/Scripts/python.exe",
+      "libDir": "Models/f5lib",
+      "script": "Tools/tts_f5.py",
+      "modelDir": "Models/tts/f5/F5TTS_v1_Base",
+      "refAudio": "<VOICE_REF_WAV>",
+      "refTextFile": "<VOICE_REF_TXT>",
+      "device": "cuda",
+      "nfe": 32,
+      "offload": true,
+      "pitchShift": 0,
+      "_pitchShift": "说话整体升调（半音，-12~12）；0 = 不变。2026-10-31 使用者要求「换回初始版本」——变调会让声音变怪，已回滚到 0（原始 F5 音色）。要再启用就填半音数。",
+      "autoRefs": false,
+      "_autoRefs": "2026-10-31：关掉情绪参考的自动发现。f5ref/ 里还留着 ref-*.wav（没删），不关的话插件会自动加载它们、把线上语音变成情绪参考版（默认参考音色更稳）。想再启用：设 true（或删掉这行）+ 配 refs。",
+      "styles": {
+        "calm": {
+          "pitch": 0,
+          "formant": 1
+        },
+        "happy": {
+          "pitch": 0,
+          "formant": 1
+        },
+        "sad": {
+          "pitch": -1,
+          "formant": 1,
+          "speed": 0.85
+        },
+        "anger": {
+          "pitch": 0,
+          "formant": 1
+        },
+        "fear": {
+          "pitch": 0,
+          "formant": 1
+        }
+      },
+      "_styles": "按情绪的音色风格：pitch=升调半音，formant=共振峰比例（>1 声道变小=夹/软萌，<1 声道变大=有力/低沉），speed=该情绪固定语速（覆盖 PAD 调制）。2026-10-31 定版：音色保持默认参考（初始版本，全 0/1.0），只有**难过**做情绪化：降 1 半音 + 语速 0.85（按需求微调）。其他情绪不变。代码机制见 plugins/speech.mjs + Tools/tts_f5.py apply_prosody_shift。",
+      "_refs": "（默认配置）情绪参考切换已撤销：默认参考音色更贴近预期，四个情绪参考反而让音色变了。现在所有说话统一用 refAudio=samples_sample_2.wav（大剧院那句）+ refTextFile=ref2.txt。refs 配置块已删；情绪只影响语速（PAD 调制，原始行为）。想再启用按情绪参考：把 refs 块拷回并在 f5ref/ 里准备 ref-<情绪>.wav|txt。",
+      "_note": "F5-TTS 零样本声音克隆：用 refAudio（目标角色原声）+ refTextFile（对应文字）当参考，直接生成目标角色的音色和语气。这是主用链路；失败才退回 Piper+RVC。参考换成更干净的目标角色语音（5~10 秒、无 BGM）会更像。显存被 Ollama 占满时可能加载失败 → 自动回退 RVC。"
+    },
+    "rvc": {
+      "enabled": true,
+      "voices": [],
+      "script": "Tools/rvc_synth.py",
+      "modelDir": "<VOICE_MODEL_DIR>",
+      "_modelDir": "模型权重目录：把自备的 .pth（及可选 .index）放进来即可。仓库不提供权重或下载链接。",
+      "model": "",
+      "index": "",
+      "device": "cuda",
+      "workerDevice": "cpu",
+      "_workerDevice": "常驻 RVC worker 用 cpu 还是 cuda。CPU 首次推理较慢；cuda 会与本地 LLM 争用显存。按机器情况选择。",
+      "protect": 0.28,
+      "_protect": "RVC 的 protect（0~0.5）：越小音色越贴近目标角色，越大越保留源声；0.28 是实测折中。",
+      "pitch": 0,
+      "python": "<PROJECT_ROOT>\\Models\\rvc-venv\\Scripts\\python.exe",
+      "_note": "RVC 模型权重需自行获取，放入你指定的模型目录（含 .pth 与可选 .index）；仓库不提供下载链接或权重。device 用 cuda 走显卡，跑不动就改 cpu（会慢很多）。"
+    },
+    "strict": false,
+    "_strict_doc": "语音模型合成失败时是否回退 Piper/RVC/SAPI。false = 自动回退系统语音（推荐：模型未就位也能出声）；true = 不回退，改由 QQ 发失败说明。",
+    "moodTuning": {
+      "enabled": true,
+      "f5PitchEnabled": false
+    },
+    "_moodTuning_doc": "PAD/情绪调制（2026-10-31 任务七）：愉悦/唤醒高会加快语速、低落/疲惫会放慢。f5PitchEnabled 默认 false = 只改语速、不动音色（Praat 变调会牺牲一点音色/顺滑度）；想启用变调才设 true。enabled=false 则整体退回旧语气。"
+  },
+  "listening": {
+    "enabled": true,
+    "lang": "auto",
+    "_lang": "识别你的声音用的语言：auto = 中文英文都听（推荐）；zh = 只认中文（更快更准）；en = 只认英文；ja/ko/yue/ru/fr/de/es 同理。这一项跟AI回复用哪种语言无关 —— AI回什么语言看你打的字。",
+    "model": "small",
+    "_model": "whisper 模型大小：tiny(最快最糙) / base / small(默认，均衡) / medium / large(最准最吃资源)。换大模型要先有对应模型文件在 Models\\asr\\whisper-<大小>。",
+    "modelOnBattery": "",
+    "_modelOnBattery": "用电池且 onBattery=lite 时改用这个模型；留空 = medium/large 自动降到 base，其余不变。",
+    "device": "",
+    "_device": "麦克风设备名（node cli.mjs sound 会列出可用麦克风，复制名字填这里）。留空 = 系统默认麦克风。",
+    "seconds": 6,
+    "_seconds": "开麦克风默认听几秒（1~60）。",
+    "minConfidence": 0.3,
+    "_minConfidence": "把握度门槛（0~1）：低于它就当「没听清」，不复述（免得AI把噪音幻听成你说话）。whisper 给的 logprob 是负数，会自动折算：0.3 约等于 logprob -0.7。0 = 不设门槛，0.6 以上会明显变挑。",
+    "loopback": {
+      "enabled": true,
+      "lang": "auto",
+      "seconds": 6
+    },
+    "onBattery": "full",
+    "_onBattery": "不插电（用电池）时优先遵循省电逻辑：full = 照常听（默认）；lite = 少听几秒 + 不跑大模型；off = 用电池期间不主动听（你点名让AI开麦仍然听）。"
+  },
+  "voiceMode": {
+    "enabled": true,
+    "onBattery": "lite",
+    "_onBattery": "不插电（用电池）时优先遵循省电逻辑：lite = 只走系统语音、不启动 RVC、限制朗读长度（默认）；full = 照常按配置跑；off = 用电池期间不发声，回复仍走文字。",
+    "maxChars": 600,
+    "maxCharsOnce": 1200,
+    "_maxChars": "念一次的上限：常驻回话超过 maxChars 就在句子边界断开（会补一条完整文字）；一次性朗读（念诗/唱歌）内容通常更长，用 maxCharsOnce。",
+    "singleMessage": true,
+    "_singleMessage": "语音模式开启时强制单条发送：QQ 不再按句子拆多条、桌宠不再拆多气泡，保证语音念的与文字是同一段（2026-10-31 任务七）。仅回滚时可改 false。",
+    "ackOn": "好，接下来我用语音跟使用者说～想换回打字随时说一声。",
+    "ackOff": "好，那我回到打字跟使用者说。"
+  },
+  "output": {
+    "channelPriority": [
+      "qq",
+      "pet",
+      "log"
+    ],
+    "petBubbleEnabled": true,
+    "petMotionEnabled": true,
+    "petTalkAnim": true,
+    "_petTalkAnim": "说话时播不播动作（默认 true；关掉AI说话就不做动作，只出声/打字）。",
+    "petBubbleSeconds": 12,
+    "maxMessageChars": 1000,
+    "onlineNotice": true,
+    "onlineNoticeMinOfflineMinutes": 30,
+    "_reconnect": "重连后不发任何消息（登录即发言会触发 QQ 风控）。onlineNotice=true 时，只有确实离线 ≥ onlineNoticeMinOfflineMinutes 分钟，才把「打个招呼」登记为主动对话的一个候选念头，由 proactive 框架（时段 / minGapMinutes / 安静期 / 游戏态 / [SKIP] 语义否决）统一裁决，不保证真的发言；设为 false 则完全不登记。掉线通知与安全提醒已移除，掉线标记仍保留给巡航自愈与「锁定」闸。",
+    "replyMaxChars": 1000,
+    "_replyMaxChars": "说话的长短：默认一次不超过 1000 字，而且要在语法完整的地方收束（句子说完才停，不在半句切断）。想让AI更啰嗦/更简短就改这个数，下同 maxMessageChars 的用法。",
+    "_maxMessageChars": "单条消息（QQ / 对话）的字数上限。超了不截断，拆成多条按顺序发。想放宽就往上改（比 1000 大的值会被照原样采用）；桌宠气泡因为显示区域小，仍按 200 字一串气泡播。",
+    "replyToDeviceOwner": true,
+    "proactiveEnabled": true,
+    "proactiveMinGapMinutes": 60,
+    "proactiveMaxPerDay": 60,
+    "screenCommentMinutes": 60,
+    "burst": {
+      "_doc": "【拟人节奏层】把一次完整回复按情绪切成秒级短句连发：先发第一条当确认，剩余思路缓存在内存按秒续发；主人/好友各自独立思路队列。默认关（enabled=false），不影响生成内容，只改变发送节奏。",
+      "enabled": false,
+      "maxBeats": 3,
+      "minChars": 10,
+      "beatMaxChars": 60,
+      "beatMinChars": 8,
+      "baseDelaySec": 1,
+      "perCharSec": 0.12,
+      "minDelaySec": 1,
+      "maxDelaySec": 10,
+      "resumeAfterSec": 10,
+      "resumeEnabled": true,
+      "chainsPerProactive": 5,
+      "interruptOnNewMessage": true,
+      "thinkBudget": true,
+      "thinkSkipSec": 0,
+      "thinkSkipGapMs": 150
+    },
+    "_pace": "自主发言（包括看屏幕的点评）一小时最多一条；使用者发消息时的被动回复不受限。"
+  },
+  "modules": {
+    "Logic": true,
+    "Chemical": true,
+    "Progress": true,
+    "Time": true,
+    "Memory": true,
+    "Consciousness": true,
+    "Self": true,
+    "Belief": true,
+    "Persona": true
+  },
+  "fusion": {
+    "_lazy": true,
+    "logicWeight": 1,
+    "chemicalWeight": 0.75,
+    "progressWeight": 0.5,
+    "timeWeight": 0.35,
+    "memoryWeight": 0.6,
+    "consciousnessWeight": 0.8,
+    "selfWeight": 0.7,
+    "logicCanVeto": true
+  },
+  "llm": {
+    "provider": "ollama-local",
+    "baseUrl": "http://127.0.0.1:11434/v1",
+    "model": "deepseek-r1:8b",
+    "fastModel": "qwen3:8b",
+    "visionModel": "qwen3-vl:4b",
+    "temperature": 0.75,
+    "maxTokens": 700,
+    "timeoutMs": 120000,
+    "ollamaUrl": "http://127.0.0.1:11434",
+    "systemBudgetChars": 8000,
+    "_numCtx": "上下文长度。显存有限时 8192 够用；换大显存/大模型时把它调大（如 16384/32768），启动时会自动 clamp 到模型支持的上限，不会因超限报错。换电脑先跑 node Tools/model-fit.mjs 看建议值。",
+    "apiKey": "",
+    "keep_alive": "30m",
+    "autoSelect": true,
+    "autoBenchmarkOnStart": true,
+    "roles": {
+      "chat": "deepseek-r1:8b",
+      "fast": "auto",
+      "vision": "auto",
+      "judge": "auto",
+      "_note": "chat 用推理型 r1（工作姿态：正文与思考分离干净）；companion 用无思考的 qwen3（陪伴姿态：秒回，且与 fast 同模型不换来换去）。qwen3 长提示词正文漏进思考区的老问题已被 reasoning_effort:none 修掉（2026-10-28 实测）。fast 仍用最快那个。",
+      "companion": "qwen3:8b"
+    },
+    "keepAlive": {
+      "companion": -1,
+      "fast": -1,
+      "judge": -1,
+      "chat": "10m",
+      "reasoner": "10m",
+      "vision": 0
+    },
+    "localOnly": false,
+    "_localOnly": "false = 本机 Ollama 仍是降级底座，同时允许 cloud 段启用云端双核（见 engine/brain.mjs）。想彻底断云：把 cloud.enabled 改成 false 或清空 apiKey，行为回到旧版纯本机。",
+    "_networkPolicy": {
+      "allow": [
+        "抓取网页素材",
+        "搜索引擎查询",
+        "百科/公开资料读取"
+      ],
+      "deny": [
+        "把本机文件/隐私数据发给第三方模型",
+        "向未在 cloud 段声明的服务发送本机数据",
+        "任何 API 计费调用（cloud 段声明的 DeepSeek 除外）"
+      ]
+    },
+    "numCtx": 8192,
+    "options": {
+      "num_ctx": 8192,
+      "num_gpu": -1,
+      "num_thread": 8,
+      "num_predict": 700
+    },
+    "react": {
+      "enabled": true,
+      "hardCap": 32,
+      "maxSteps": 16,
+      "companionMaxSteps": 12,
+      "taskMaxSteps": 16,
+      "degradedMaxSteps": 6,
+      "totalTimeoutMs": 90000,
+      "maxActionsPerStep": 8,
+      "maxObservationChars": 4000,
+      "maxTranscriptChars": 12000,
+      "finalizeTimeoutMs": 20000
+    },
+    "explore": {
+      "enabled": true,
+      "showThinking": false,
+      "always": false,
+      "maxTokens": 700
+    },
+    "embedModel": "bge-m3",
+    "_embedNote": "向量模型。改掉就用别的；删掉就自动发现；都没有则检索自动降级纯 bigram。"
+  },
+  "cloud": {
+    "enabled": true,
+    "baseUrl": "https://api.deepseek.com",
+    "apiKey": "",
+    "_apiKey": "",
+    "chatModel": "deepseek-chat",
+    "reasonerModel": "deepseek-reasoner",
+    "timeoutMs": 5000,
+    "reasonerTimeoutMs": 20000,
+    "localTimeoutMs": 60000,
+    "maxTokens": 300,
+    "maxTokensReasoner": 1600,
+    "releaseLocalVram": false,
+    "keepEmbedModel": "bge-m3",
+    "retryCooldownMs": 60000,
+    "probeTimeoutMs": 3000,
+    "_notes": "timeoutMs 是日常对话的云端超时（默认 5 秒）；reasonerTimeoutMs 只给进化/深度推理（reasoner 要想，5 秒不够）。releaseLocalVram=true 时走云端会让 Ollama 卸掉本地聊天模型（keep_alive:0），显存只留给 bge-m3 跑向量检索。retryCooldownMs 是云端失败后的冷却，避免每条消息都白等 5 秒。"
+  },
+  "service": {
+    "port": 3099,
+    "token": "",
+    "host": "127.0.0.1"
+  },
+  "pet": {
+    "enabled": true,
+    "baseUrl": "http://127.0.0.1:3080",
+    "token": "",
+    "petId": "main",
+    "surface": "any",
+    "_surface": "桌宠气泡/动画往哪个 surface 发：web / desktop / both / any（默认 any，跟插件的 display 对得上就行）。代码里 pet.mjs 会读这一项。"
+  },
+  "sing": {
+    "_lazy": true,
+    "enabled": true,
+    "python": "Models/rvc-venv/Scripts/python.exe",
+    "script": "Tools/sing.py",
+    "modelDir": "<VOICE_MODEL_DIR>",
+    "device": "cpu",
+    "pitch": 0,
+    "outDir": "Logs/speech"
+  },
+  "maintenance": {
+    "enabled": true,
+    "cleanTestLogsDays": 2,
+    "maxLogMB": 8,
+    "cleanScreenshotDays": 3,
+    "dailyEval": true
+  },
+  "cover": {
+    "_lazy": true,
+    "enabled": true,
+    "musicDir": [
+      "<MUSIC_DIR>"
+    ],
+    "python": "Models/rvc-venv/Scripts/python.exe",
+    "script": "Tools/cover.py",
+    "outDir": "Logs/covers",
+    "device": "cpu",
+    "pitch": 3,
+    "protect": 0.2,
+    "previewStart": 45,
+    "previewSeconds": 25,
+    "fullTimeoutMin": 45
+  },
+  "shell": {
+    "enabled": true,
+    "kind": "dsh",
+    "home": "",
+    "petStart": "",
+    "petStop": "",
+    "petRuntime": "",
+    "bridgeDir": "",
+    "fallbackTalk": true,
+    "talkSpeak": false,
+    "voice": ""
+  },
+  "stickers": {
+    "enabled": true,
+    "saveFromMasterPrivate": true,
+    "saveFromGroups": false,
+    "maxKB": 4096,
+    "autoName": true,
+    "maxInPrompt": 20,
+    "standalone": {
+      "enabled": true,
+      "maxPerHour": 6,
+      "minGapMs": 240000,
+      "maxConsecutive": 1,
+      "maxTextChars": 14,
+      "allowProactive": true
+    }
+  },
+  "videos": {
+    "enabled": true,
+    "defaultSite": "bilibili",
+    "sites": {
+      "bilibili": {
+        "url": "https://www.bilibili.com",
+        "window": [
+          "哔哩哔哩",
+          "bilibili"
+        ],
+        "scroll": -600,
+        "openWaitMs": 7000
+      },
+      "douyin": {
+        "url": "https://www.douyin.com",
+        "window": [
+          "抖音",
+          "douyin"
+        ],
+        "scroll": -800,
+        "openWaitMs": 9000
+      }
+    },
+    "rounds": 10,
+    "watchSeconds": 20,
+    "maxMinutes": 15,
+    "scrollAt": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "lookEveryRounds": 3,
+    "commentToQQ": false,
+    "_commentToQQ": "true = 刷到的东西也发一条 QQ（会打扰；默认只在桌宠冒个气泡）。"
+  },
+  "media": {
+    "enabled": true,
+    "follow": "ask",
+    "modes": [
+      "video",
+      "game",
+      "music"
+    ],
+    "maxRamPercent": 78,
+    "releaseRamPercent": 68,
+    "sampleSeconds": 6,
+    "minGapMinutes": 8,
+    "commentChance": 0.5
+  },
+  "appRoutes": {
+    "preferInstalled": true,
+    "searchFallback": true,
+    "sites": {},
+    "hostApps": {},
+    "webOnly": [],
+    "appFirst": []
+  },
+  "web": {
+    "safety": {
+      "enabled": true,
+      "blockIllegal": true,
+      "extraBlockedKeywords": []
+    }
+  },
+  "permissions": {
+    "elevated": true,
+    "safe": [
+      "读取文件",
+      "打开应用",
+      "打开网页",
+      "截图",
+      "写 <PROJECT_ROOT>",
+      "查进程/系统信息",
+      "播放声音",
+      "调节音量"
+    ],
+    "confirm": [
+      "修改注册表",
+      "修改控制面板设置",
+      "修改系统核心文件",
+      "安装/卸载软件",
+      "修改系统服务",
+      "修改环境变量",
+      "删除用户文档",
+      "修改网络/防火墙",
+      "关机重启"
+    ],
+    "forbidden": [
+      "破坏系统引导",
+      "删除系统目录",
+      "篡改他人账号数据",
+      "外泄使用者隐私",
+      "自我复制传播"
+    ]
+  },
+  "createdAt": "<DATE>",
+  "version": 1,
+  "_inference": "双核：云端 DeepSeek 优先（日常 deepseek-chat / 演化 deepseek-reasoner），断网静默降级本机 Ollama（见 cloud 段与 engine/brain.mjs）；未配置 key 时纯本机、零 token。",
+  "_network": "联网用于获取知识（网页/搜索）与云端双核推理；本机数据只按 cloud/evolution 的约定发送对话摘要，文件与隐私不外发。",
+  "hardware": {
+    "detectedAt": "<TIMESTAMP_MS>",
+    "tier": "<TIER>",
+    "cpu": {
+      "name": "<CPU>",
+      "cores": 10,
+      "threads": 16,
+      "ghz": 2.3
+    },
+    "ramGB": 16,
+    "gpu": {
+      "names": [
+        "<GPU>"
+      ],
+      "vramGB": 8,
+      "nvidia": {
+        "name": "<GPU>",
+        "vramMB": 8192,
+        "driver": "<DRIVER>"
+      }
+    },
+    "ollama": {
+      "num_ctx": 8192,
+      "num_gpu": -1,
+      "num_thread": 8,
+      "num_predict": 700,
+      "keep_alive": "10m",
+      "OLLAMA_MAX_LOADED_MODELS": 2,
+      "OLLAMA_NUM_PARALLEL": 2,
+      "OLLAMA_FLASH_ATTENTION": 1,
+      "OLLAMA_KEEP_ALIVE": "10m"
+    }
+  },
+  "power": {
+    "autostartRequiresAC": true,
+    "shutdownOnGaming": true,
+    "gamingMemPercent": 80,
+    "_gamingMemPercent": "游戏态的内存门槛：系统物理内存占用 ≥ 这个百分比（0-100）才算使用者在打游戏。判据是 Windows 已用内存 / 总内存，不是显存、也不是某个进程占了多少。调低会更早让路，调高会更晚。改完等下一次巡检（≤20 秒）自动生效，不用重启。",
+    "gamingRequireFullscreen": true,
+    "_gamingRequireFullscreen": "默认 true：要「有全屏应用」且「内存 ≥ gamingMemPercent」两条同时成立才进游戏态，避免只是日常开着大程序就把 Soul 关掉。设 false 则只看内存占用，到 80% 就暂停 Soul —— 这样更容易触发，注意别和日常高内存场景冲突。",
+    "gamingExitRequiresGameLike": true,
+    "_gamingExitRequiresGameLike": "默认 true：需要「有全屏应用」且「内存 ≥ gamingMemPercent」两条同时成立才进游戏态，并且只有全屏应用命中游戏线索时才允许完全退出 Soul（QQ 收发跑在 Soul 进程里，退出必断线）；认不出的只降优先级/让显存。设 false 回到旧行为。",
+    "gamingExitExclude": [
+      "photos",
+      "photo",
+      "msedge",
+      "chrome",
+      "firefox",
+      "explorer",
+      "workbuddy",
+      "potplayer",
+      "vlc",
+      "mpv",
+      "wmplayer",
+      "applicationframehost",
+      "screenclippinghost"
+    ],
+    "_gamingExitExclude": "再遇到某个全屏应用被误判成游戏，往这里加进程名即可，不用改代码。",
+    "gamingResumeGuardMinutes": 10,
+    "_gamingResumeGuardMinutes": "恢复守护(SOUL_RESUME=1)拉起 Soul 后这段时间内不再因游戏态退出，防「拉起就判游戏、判了就退」的乒乓。",
+    "_shutdownOnGaming": "游戏模式=完全关闭 Soul：连续两轮确认游戏态后进程直接退出（不是降优先级），退出前安置 Tools/soul-resume.mjs 独立守护，游戏一结束立即拉起并重连 QQ；计划任务(每5分钟)只作兜底。设 false 回到原来的「降优先级+让显存」行为。"
+  },
+  "memory": {
+    "_lazy": true,
+    "semanticRecall": false,
+    "recallScanLimit": 1500,
+    "hybrid": {
+      "bigramWeight": 0.75,
+      "vectorWeight": 0.3,
+      "cosFloor": 0.6,
+      "cosSpan": 0.18
+    },
+    "enhance": {
+      "_hotCache": "冷热缓存：缓存 query+domain 的召回结果，按热度(想起次数/保留率/新鲜度)淘汰冷条目。命中不算一次真实'想起'、不加固。max 容量上限，ttlMs 冷条目存活时长。",
+      "hotCache": {
+        "enabled": false,
+        "max": 128,
+        "ttlMs": 1800000
+      },
+      "_rerank": "向量召回二次重排：在语义分之上叠加情绪/信念/人格/交互新鲜度四类信号微调排序(占比20%)。四个权重 0~1，可单独调。",
+      "rerank": {
+        "enabled": false,
+        "emotion": 0.25,
+        "belief": 0.15,
+        "persona": 0.15,
+        "freshness": 0.2
+      },
+      "_dynamicForgetting": "动态遗忘：遗忘稳定度随心智状态调制——高唤醒/高关注记得更牢，高负载淡得更快。心智状态由上层调用 setMindState() 每轮注入，未注入则中性(不改行为)。maxAdjust 是稳定度最大调整幅度(0.4=±40%)。",
+      "dynamicForgetting": {
+        "enabled": false,
+        "maxAdjust": 0.4
+      }
+    },
+    "storage": {
+      "backend": "jsonl",
+      "jsonl": {
+        "_fileLock": "JSONL 写入轻量文件锁：append/rewrite 走 <文件>.lock，防两个进程同时写坏一行；默认关，行为同封板版。整文件重写（整理/压缩）仍走 flock.mjs 的重量级锁。",
+        "fileLock": false,
+        "_sharding": "分片：活跃片超过 shardBytes 时封存为 <base>.NNNN.jsonl，读时按序拼接。调试大记忆文件用；默认关。开启会自动给分片写入加锁，防 roll 竞态。",
+        "sharding": false,
+        "shardBytes": 8388608
+      },
+      "sqlite": {
+        "_file": "SQLite 真值源库文件（相对根目录）。用 node:sqlite 内置模块，无需独立服务。切换前先跑 Tools/migrate-jsonl-to-sqlite.mjs 把旧 JSONL 导入本库。",
+        "file": "Memory/memory.sqlite",
+        "_busyTimeoutMs": "并发写等待毫秒（SQLite 自带锁，无外部进程）。",
+        "busyTimeoutMs": 3000,
+        "_journalMode": "WAL / DELETE / TRUNCATE / MEMORY；WAL 读写并发更友好、崩溃可恢复。",
+        "journalMode": "WAL"
+      },
+      "lancedb": {
+        "_dir": "向量索引目录（相对根目录）。装了 @lancedb/lancedb 就写 LanceDB 表；没装自动用内置 lite 索引（JSON 快照，暴力余弦），功能完整、clone 即跑。索引只存 id/向量/标签，不是真值，可随时从 SQLite 重建。",
+        "dir": "Memory/lance",
+        "_driver": "auto / lancedb / lite。auto=有包用 lancedb 否则 lite；显式 lancedb 但无包会安全降级 lite。",
+        "driver": "auto",
+        "_dimension": "向量维度。0=不校验（兼容不同 embedding 模型）；设了则只接纳该维度的向量，防混模型污染索引。",
+        "dimension": 0,
+        "_metric": "相似度度量：cosine（embed.mjs 已归一化，点积即余弦）。",
+        "metric": "cosine",
+        "_syncOnWrite": "写入时是否异步 flush 索引到磁盘。关掉只在重建/显式 flush 落盘，写入更快但崩溃后索引回退到上次快照（真值仍在 SQLite）。",
+        "syncOnWrite": true,
+        "_table": "LanceDB 表名（仅 driver=lancedb 时有效）。",
+        "table": "memory_vectors"
+      },
+      "hybrid": {
+        "_recallOversample": "召回时多取 N 倍候选，供作废/过滤后仍够 k 条。",
+        "recallOversample": 3,
+        "_autoIndexOnAppend": "append 时若记录自带 vector/embedding 字段，自动同步入索引；无向量则记 pending 待补。",
+        "autoIndexOnAppend": true,
+        "_failIndexSilently": "索引同步失败只标记 vector_pending、不抛给上层（真值已先落 SQLite，不能因索引失败回滚真值）。",
+        "failIndexSilently": true
+      }
+    }
+  },
+  "affect": {
+    "fastPath": true,
+    "fastPathMaxChars": 20,
+    "fastPathMinConfidence": 0.7,
+    "fastPathKeywordIntensity": 0.6,
+    "dynamics": {
+      "enabled": false,
+      "decayPerStep": 0.06,
+      "baselinePull": 0.12,
+      "breath": 0.015,
+      "negStickiness": 0.5,
+      "oceanMod": true,
+      "maxStepsPerTick": 8,
+      "baseline": {
+        "p": 0.05,
+        "a": -0.1,
+        "d": 0.05
+      }
+    }
+  },
+  "consciousness": {
+    "salience": {
+      "enabled": false,
+      "base": 0.15,
+      "usePersonaMod": true,
+      "backgroundCap": 8,
+      "weights": {
+        "affectDelta": 0.25,
+        "beliefConflict": 0.25,
+        "memoryWeight": 0.2,
+        "personaMatch": 0.15,
+        "freshness": 0.15
+      }
+    }
+  },
+  "predictive": {
+    "enabled": false,
+    "persist": true,
+    "maxHistory": 32,
+    "signalGain": 0.8,
+    "weights": {
+      "emotion": 0.35,
+      "intensity": 0.25,
+      "valence": 0.2,
+      "arousal": 0.2
+    }
+  },
+  "metacognition": {
+    "enabled": false,
+    "persist": true,
+    "cooldownMs": 90000,
+    "cooldownTurns": 3,
+    "padThreshold": 0.35,
+    "memoryThreshold": 0.7,
+    "maxHistory": 24,
+    "dedupeWindow": 8
+  },
+  "beliefConflict": {
+    "enabled": true,
+    "conflictThreshold": 0.2,
+    "acceptTrustMin": 0.6,
+    "prevUncertainMin": 0.35,
+    "nextUncertainMax": 0.35,
+    "retainEvidenceMin": 3,
+    "retainTrustMax": 0.45,
+    "suspendUncertainMax": 0.25,
+    "persist": true
+  },
+  "personaCalibration": {
+    "enabled": false,
+    "window": 8,
+    "minRounds": 2,
+    "minNet": 0.06,
+    "baselineStep": 0.01,
+    "baselineCap": 0.3,
+    "anneal": true,
+    "annealFloor": 0.3,
+    "annealHalf": 50
+  },
+  "memoryIntegrity": {
+    "enabled": false,
+    "files": [],
+    "autoVerifyOnBoot": false
+  },
+  "outputConsistency": {
+    "enabled": true,
+    "personaWeight": 1,
+    "beliefWeight": 1,
+    "memoryWeight": 1,
+    "warnThreshold": 0.8,
+    "conflictThreshold": 0.5
+  },
+  "license": {
+    "enabled": false,
+    "mode": "off",
+    "_mode": "开源版不含部署授权：engine/license.mjs 是永久 off 的开放 stub，guard() 始终放行、不读取 Gate/ 密钥。保留本段仅为兼容旧配置结构。",
+    "level": "high",
+    "note": "开源构建已移除部署授权，无需解锁。"
+  },
+  "apps": {
+    "_lazy": true,
+    "dirs": [
+      "<APP_DIR>"
+    ],
+    "scanDepth": 2,
+    "aliases": {
+      "示例应用": "<APP_DIR>/example.exe"
+    },
+    "auto": {},
+    "autoAt": "<TIMESTAMP_MS>"
+  }
+}

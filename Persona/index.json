@@ -1,0 +1,13 @@
+{
+  "_doc": "人格索引。current 是当前使用的人格 id；personas 列出全部可用人格。切换=改 current，新建=加一个 json 文件，改写=直接编辑对应 json（引擎每次读取都是最新的）。",
+  "current": "maid",
+  "personas": [
+    "assistant",
+    "maid",
+    "butler",
+    "neko",
+    "scholar",
+    "sister"
+  ],
+  "note": "当前人格是「蓝毛小女仆」（maid）。人格只是配置，随时可换；Progress 会按对话微调它的性格旋钮（限幅、留痕、可回滚），但不会把它拉成某种标准模板。身份层面「我就是这台设备」不随人格改变。"
+}

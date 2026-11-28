@@ -1,0 +1,65 @@
+{
+  "_doc": "安全策略总表。优先级：deny > allow > 内置硬禁止。改完即时生效，不用重启 Soul。删掉整个文件会按默认值重建。",
+  "enabled": true,
+  "_enabled": "总开关。false = 本模块完全不介入，一切回到改动前的老样子（硬禁止清单照常生效）。",
+  "paths": {
+    "_doc": "文件白名单。写在 allow 里的路径前缀，她可以自由读写（哪怕落在系统目录里）；不在 allow 里的照旧被拦。deny 优先级更高：deny 命中的地方，allow 写了也没用。",
+    "allow": [
+      "<DRIVE_ROOT>\\SoulEve\\Soul",
+      "<DRIVE_ROOT>\\软件",
+      "<DRIVE_ROOT>\\",
+      "<USER_HOME>\\Desktop",
+      "<USER_HOME>\\Downloads",
+      "<USER_HOME>\\Documents",
+      "<USER_HOME>\\.dsh"
+    ],
+    "_allow": "每一项是「路径前缀」，不是精确文件名：写 <DRIVE_ROOT>\\软件 就等于允许它下面所有东西。支持通配符 *（匹配任意字符）和 ?（匹配单个字符）。留空数组 = 不允许碰任何地方。模板里的 <DRIVE_ROOT> / <USER_HOME> 是占位符，部署时请换成自己的实际路径。",
+    "deny": [
+      "C:\\Windows\\System32",
+      "C:\\Windows\\SysWOW64",
+      "C:\\Windows\\WinSxS",
+      "?:\\System Volume Information",
+      "?:\\$Recycle.Bin"
+    ],
+    "_deny": "兜底黑名单：无论如何都不许碰。默认按死的是真正会搞坏系统的地方，建议不要删；要临时放开就删掉对应那一行，用完加回来。"
+  },
+  "commands": {
+    "_doc": "命令白名单。写在 allow 里的命令放行，跳过「危险命令清单」和每小时配额的限制；不在 allow 里的照旧按老规则判定。",
+    "allow": [
+      "taskkill",
+      "Stop-Process",
+      "restart:*qq*",
+      "kill:*"
+    ],
+    "_allow": "按「命令开头」匹配：写 taskkill 就等于允许 taskkill /im xxx /f 这类。支持通配符 * 和 ?。这里默认放开的是「结束进程」——使用者说过要能执行自己的命令，而关软件、杀卡死的进程是最常用的。",
+    "deny": [
+      "format *",
+      "diskpart*",
+      "bcdedit*",
+      "vssadmin*",
+      "wipe*"
+    ],
+    "_deny": "兜底黑名单：这些命令无论怎么写都不会执行。默认留的是「一旦执行就救不回来」的那几个（格式化、改引导、删卷影）。"
+  },
+  "privateIO": {
+    "_doc": "麦克风 / 摄像头。使用者的老规矩：动麦克风要问过他才用，听电脑内部的声音不用。这一项独立于上面的白名单——就算把 allow 写通天，这里不给许可她也不会自己开麦克风。",
+    "enforce": true,
+    "_enforce": "true = 严格按 Gate/permits.json 的许可来（每一项都要使用者点头）；false = 忽略许可，任何时候都能开。默认 true。"
+  },
+  "asking": {
+    "_doc": "碰上没被允许的危险行为时怎么办。使用者的要求：先问，同意了才做，而且同意过的自动进白名单，下次不再问。",
+    "enabled": true,
+    "_enabled": "true = 拦下来后先找使用者请示；false = 拦下来就是拦下来，不再请示（等于回到纯粹的黑名单模式）。",
+    "timeoutMinutes": 10,
+    "_timeoutMinutes": "一个请示等多久作废。超时按「不同意」处理，她会自己另想办法。0 = 永久等待。",
+    "autoAllow": true,
+    "_autoAllow": "使用者同意后，自动把这条加进白名单（paths / commands 里，看是路径还是命令），以后同样的事不再打扰。",
+    "autoAllowOnce": false,
+    "_autoAllowOnce": "true = 同意只这一次，不写进白名单，下次照旧再问；false = 按 autoAllow 办（写进白名单）。",
+    "notify": [
+      "qq",
+      "pet"
+    ],
+    "_notify": "请示通过哪些渠道发给你：qq = QQ 私聊；pet = 桌宠气泡；log = 只写日志不打扰。默认两个都发。"
+  }
+}

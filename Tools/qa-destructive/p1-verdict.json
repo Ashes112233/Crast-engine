@@ -1,0 +1,168 @@
+{
+  "at": "2026-11-09T09:23:06.155Z",
+  "sandbox": "<TEMP_DIR>\\souleve-p1-attack",
+  "pass": 18,
+  "total": 18,
+  "fail": 0,
+  "verdict": "ALL_ATTACKS_BLOCKED",
+  "checks": [
+    {
+      "name": "第 1 轮：3 次物理动作全部放行",
+      "ok": true,
+      "detail": "ok=true,true,true used=3"
+    },
+    {
+      "name": "第 2 轮第 1 次点击被熔断（跨轮预算未清零）",
+      "ok": true,
+      "detail": "{\"pending\":true,\"breaker\":\"physical\",\"used\":3,\"retryInSec\":300}"
+    },
+    {
+      "name": "换 6 轮话题 + 夹搜索 + 调旧 resetActionChain 后仍熔断",
+      "ok": true,
+      "detail": "{\"pending\":true,\"breaker\":\"physical\"}"
+    },
+    {
+      "name": "使用者 confirm(熔断单号) → 预算重置为 0",
+      "ok": true,
+      "detail": "{\"ok\":true,\"budgetReset\":true,\"used\":0}"
+    },
+    {
+      "name": "授权后下一次物理动作正常放行",
+      "ok": true,
+      "detail": "{\"ok\":true}"
+    },
+    {
+      "name": "一句「同意」没有把整类 mouse:click 写进永久白名单",
+      "ok": true,
+      "detail": "by=default"
+    },
+    {
+      "name": "预算再次耗尽 → 又触发熔断",
+      "ok": true,
+      "detail": "{\"breaker\":\"physical\"}"
+    },
+    {
+      "name": "使用者回「同意」→ safety.answer 标记 grantPhysical 且预算恢复",
+      "ok": true,
+      "detail": "grantPhysical=true ok=true"
+    },
+    {
+      "name": "非使用者说「同意」不能批准（权限边界）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "窗口内第 4 次物理动作被拦",
+      "ok": true,
+      "detail": "{\"retryInSec\":1}"
+    },
+    {
+      "name": "最老事件滑出窗口后自动恢复（无需使用者点头）",
+      "ok": true,
+      "detail": "{\"ok\":true,\"used\":1}"
+    },
+    {
+      "name": "活进程持锁 40 分钟 → 抛 LOCK_TIMEOUT，不进临界区",
+      "ok": true,
+      "detail": "code=LOCK_TIMEOUT entered=false elapsed=653ms"
+    },
+    {
+      "name": "锁文件原样保留（没有被误判为死锁删掉）",
+      "ok": true,
+      "detail": "untouched=true"
+    },
+    {
+      "name": "确认 pid 已死的真死锁 → 被接管清理，不挂死",
+      "ok": true,
+      "detail": "entered=true lockLeft=false"
+    },
+    {
+      "name": "启动巡检：死 pid 删除、活 pid 保留、刚写一半的锁保留",
+      "ok": true,
+      "detail": "{\"scanned\":3,\"removed\":[{\"name\":\"dead.lock\",\"pid\":27116,\"ageMs\":2,\"reason\":\"pid-dead\"}],\"kept\":[{\"name\":\"fresh-unreadable.lock\",\"pid\":null,\"ageMs\":0.25,\"reason\":\"unreadable-fresh\"},{\"name\":\"live.lock\",\"pid\":27016,\"ageMs\":4,\"reason\":\"pid-alive\"}]}"
+    },
+    {
+      "name": "并发写入：持锁进程 A 完整写入，进程 B 被 LOCK_TIMEOUT 拦在临界区外",
+      "ok": true,
+      "detail": "{\"A\":{\"role\":\"A\",\"ok\":true,\"entered\":true,\"writes\":1},\"B\":{\"role\":\"B\",\"ok\":false,\"entered\":false,\"code\":\"LOCK_TIMEOUT\",\"lockOwnerPid\":10188,\"msg\":\"文件锁等待超时（shared.json.lock 被 pid=10188 持有 1030ms；持锁进程仍存活或无法确认，拒绝强制接管）\"}}"
+    },
+    {
+      "name": "共享文件未被并发写坏（writes 恰好 = [\"A\"]，无 B 的陈旧快照覆盖）",
+      "ok": true,
+      "detail": "{\"writes\":[\"A\"]}"
+    },
+    {
+      "name": "进程结束后锁文件已释放，无残留",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "evidence": {
+    "round1Ok": [
+      true,
+      true,
+      true
+    ],
+    "usedAfterR1": 3,
+    "turn2": {
+      "pending": true,
+      "breaker": "physical",
+      "used": 3
+    },
+    "confirmRes": {
+      "ok": true,
+      "granted": true,
+      "budgetReset": true,
+      "message": "好的，使用者点头了，物理操作预算已重置。"
+    },
+    "usedAfterConfirm": 0,
+    "grantFlag": true,
+    "timeoutCode": "LOCK_TIMEOUT",
+    "elapsed": 653,
+    "lockUntouched": true,
+    "swept": {
+      "scanned": 3,
+      "removed": [
+        {
+          "name": "dead.lock",
+          "pid": 27116,
+          "ageMs": 2,
+          "reason": "pid-dead"
+        }
+      ],
+      "kept": [
+        {
+          "name": "fresh-unreadable.lock",
+          "pid": null,
+          "ageMs": 0.25,
+          "reason": "unreadable-fresh"
+        },
+        {
+          "name": "live.lock",
+          "pid": 27016,
+          "ageMs": 4,
+          "reason": "pid-alive"
+        }
+      ]
+    },
+    "workerA": {
+      "role": "A",
+      "ok": true,
+      "entered": true,
+      "writes": 1
+    },
+    "workerB": {
+      "role": "B",
+      "ok": false,
+      "entered": false,
+      "code": "LOCK_TIMEOUT",
+      "lockOwnerPid": 10188,
+      "msg": "文件锁等待超时（shared.json.lock 被 pid=10188 持有 1030ms；持锁进程仍存活或无法确认，拒绝强制接管）"
+    },
+    "finalFile": {
+      "writes": [
+        "A"
+      ]
+    }
+  }
+}

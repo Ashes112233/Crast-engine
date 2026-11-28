@@ -1,0 +1,36 @@
+Author's Note / 作者自述
+=========================
+
+本项目的设计和定位在 readme 和 design 里有详细说明，此文本是我的自述。
+
+The design and positioning of this project are described in detail in the README and DESIGN; this text is my personal note.
+
+本项目从设计到 V4 更新总耗时两个月，第一版框架在 10 月 27 日完成。整个框架从 0 自主设计，纯 AI 编码，我没基础也不会 debug，最初用 workbuddy 换了四个号的免费额度用 pro 搭建了 V1 框架和部分功能，随后用 deepseekharness 花了 150 块把功能基础实现并迭代到了 V3，尝试了工程化改造但是做出来的效果不好，最后就换成了 cline 专门用来审计、trae 根据讨论结果编码，花了 20 块加上 800 额度，以此更新了 V4。
+
+The project took about two months from initial design through the V4 update; the first framework was finished on October 27. The entire framework was designed from scratch and coded entirely with AI assistance - I have no background and can't debug. I first used WorkBuddy, cycling through four accounts' free quotas to build the V1 framework and part of its features with Pro; then I spent 150 yuan on DeepSeekHarness to get the core features working and iterate to V3. I tried an engineering overhaul but the result wasn't good, so I finally switched to Cline for auditing and Trae for coding based on our discussions, spending 20 yuan plus 800 credits to reach V4.
+
+最开始做这个是因为用 api 对话太贵，加上免费对话长度有限，就想设计一个本地可以对话的 AI。V1 就是纯本地大模型加上部分人脑逻辑，但由于实在是幻觉太严重，加上联网学习功能了也不进记忆，对话质量太差，就继续迭代到 V2，变成了心智本地+思考使用云端 api 的模式，效果的确比 V1 好得多。看着已经实现了不少功能就越做越多，迭代到了 V4。
+
+I started this because chatting via API was too expensive and the free chat length was limited, so I wanted to design an AI that could chat locally. V1 was a purely local LLM plus some human-brain logic, but the hallucinations were too severe, and what it learned online never entered memory, so the conversation quality was poor. I iterated to V2, becoming mind-local plus thinking via cloud API, which was indeed much better than V1. Seeing that quite a few features were already working, I kept building and iterated all the way to V4.
+
+许多功能都不是很完善，那是架构取舍，我就一台 4060 笔记本没法搞神经网络也没法跑 8B 以上的本地大模型，于是我把自己的思考方式综合了人脑的分区功能抽象出来设计了这个引擎。
+
+Many features are not fully polished - that is a deliberate architectural trade-off: I only have a 4060 laptop, so I can't train neural networks or run local models larger than 8B. I therefore abstracted my own way of thinking, combining the functional partitions of the human brain, to design this engine.
+
+我是普通双非的大一学生，因为没预算没设备没知识，目前引擎只能迭代至此，好在功能实现地差不多了，开源仅作为设计思路分享，请不要找我麻烦。
+
+I am an ordinary first-year undergraduate at a regular (non-985/211) university. With no budget, no hardware, and no knowledge, the engine could only reach this point - fortunately the features are mostly working. I'm open-sourcing it purely to share the design ideas; please don't give me a hard time.
+
+关于代码我还在学，因为我是学相关专业的，但说实话没多少学的动力，算法什么的太难弄了，但为了以后找工作、继续迭代又不得不学。
+
+I'm still learning to code - I'm in a related major, but honestly I don't have much motivation to study; algorithms and such are too hard. But for future job hunting and continued iteration, I have to learn anyway.
+
+整个项目的完整版本在我电脑上，但只是多了一些个性化的插件，各位想怎么研究使用请自便，我后续如果还有兴趣会更新一些可选功能插件和一套 UI 方便配置。
+
+The complete version of the project is on my computer, but it only adds some personalized plugins. Feel free to study and use it however you like. If I'm still interested later, I may release some optional feature plugins and a UI to make configuration easier.
+
+乐意与各位探讨设计，希望获得支持。
+
+I'm happy to discuss the design with everyone, and I hope to receive support.
+
+2026 年 11 月 28 日 / November 28, 2026

@@ -1,0 +1,2450 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Soul 主配置（soul.json）",
+  "description": "Soul 主文件夹。这里是全部模块的融合点与对外输出的设置台：身份、语气、输出规则、权限、接入口。",
+  "type": "object",
+  "properties": {
+    "qq": {
+      "type": "object",
+      "properties": {
+        "autoHideWindow": {
+          "type": "boolean",
+          "default": false
+        },
+        "loginMinGapMs": {
+          "type": "integer",
+          "default": 600000
+        },
+        "autoRelogin": {
+          "type": "boolean",
+          "default": false
+        },
+        "description": "QQ 小号窗口显示策略。autoHideWindow=false（默认关闭）：巡航不再每 3 分钟把 QQ 主窗口收起来，拉起/登录接管后也不再自动收；窗口保持可见，方便看登录态、扫码、确认有没有掉线。改成 true 恢复旧的自动收起。无论这个值是什么，手动开关始终可用：Soul.cmd 的 qqhide / qqshow，或 POST /qq {\"action\":\"hide|show\"}。注意：这里只管 QQ 主窗口，不影响 napimain/控制台黑框的隐藏（那个由 cruise 的 spawnHidden / hide-console.ps1 负责，防止巡航弹窗）。"
+      },
+      "description": "QQ 小号窗口显示策略。autoHideWindow=false（默认关闭）：巡航不再每 3 分钟把 QQ 主窗口收起来，拉起/登录接管后也不再自动收；窗口保持可见，方便看登录态、扫码、确认有没有掉线。改成 true 恢复旧的自动收起。无论这个值是什么，手动开关始终可用：Soul.cmd 的 qqhide / qqshow，或 POST /qq {\"action\":\"hide|show\"}。注意：这里只管 QQ 主窗口，不影响 napimain/控制台黑框的隐藏（那个由 cruise 的 spawnHidden / hide-console.ps1 负责，防止巡航弹窗）。"
+    },
+    "emergence": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "coreGoal": {
+          "type": "string",
+          "default": "我想帮使用者、陪着他，也一直想把世界真实是怎么运作的弄明白。"
+        },
+        "dynamicContext": {
+          "type": "boolean",
+          "default": true
+        },
+        "learning": {
+          "type": "object",
+          "properties": {
+            "planBeforeLearn": {
+              "type": "boolean",
+              "default": true
+            },
+            "reflectionEveryRound": {
+              "type": "boolean",
+              "default": true
+            },
+            "recentReflections": {
+              "type": "integer",
+              "default": 3
+            }
+          }
+        },
+        "toolPool": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        "openLoops": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        "forgetting": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "maxLoopsPerRun": {
+              "type": "integer",
+              "default": 6
+            },
+            "keepDecisionDays": {
+              "type": "integer",
+              "default": 7
+            },
+            "reviewIntervalMinutes": {
+              "type": "integer",
+              "default": 60
+            },
+            "description": "这些新记忆也要能参与遗忘。每轮 memory.consolidate() 会顺带调度 Open Loops 的语义遗忘复审：由模型逐条裁决 keep（继续惦记，可给新好奇权重）/ snooze（暂时搁下）/ forget（放下），代码不按天数或权重硬判。感受记忆（学后感/娱乐体验）走 episodic 的艾宾浩斯保留率曲线，recentFeelings() 会过滤掉已淡忘的。enabled 关掉后只停语义复审，保留率曲线仍然生效。maxLoopsPerRun 是一次最多复审几条（资源上限，不是遗忘判据）；keepDecisionDays 管陈旧的待提取缓冲、已放下条目与推演日志的留存；reviewIntervalMinutes 是常驻服务多久提供一次「可以复审了」的机会（启动 8 分钟后首次），定时器只提供机会，不判定忘不忘。"
+          },
+          "description": "这些新记忆也要能参与遗忘。每轮 memory.consolidate() 会顺带调度 Open Loops 的语义遗忘复审：由模型逐条裁决 keep（继续惦记，可给新好奇权重）/ snooze（暂时搁下）/ forget（放下），代码不按天数或权重硬判。感受记忆（学后感/娱乐体验）走 episodic 的艾宾浩斯保留率曲线，recentFeelings() 会过滤掉已淡忘的。enabled 关掉后只停语义复审，保留率曲线仍然生效。maxLoopsPerRun 是一次最多复审几条（资源上限，不是遗忘判据）；keepDecisionDays 管陈旧的待提取缓冲、已放下条目与推演日志的留存；reviewIntervalMinutes 是常驻服务多久提供一次「可以复审了」的机会（启动 8 分钟后首次），定时器只提供机会，不判定忘不忘。"
+        },
+        "description": "语义涌现驱动（2026-11-07）：废除定时器到点必做、fatigue/期望值等硬编码数值判定。心跳只提供一次内省机会，行为动机由大模型读自己的日记后自己推导。enabled 总开关；coreGoal 注入动态上下文的核心目标；dynamicContext 是否把「核心目标 × 当前阻碍 × 学后感」注入对话提示词；learning.planBeforeLearn 每轮学习前先做语义规划，reflectionEveryRound 每轮学完写学后感；openLoops 未竟事务队列与 [SKIP] 否决；toolPool 自由工具池；forgetting 让队列与感受记忆都能参与遗忘。"
+      },
+      "description": "语义涌现驱动（2026-11-07）：废除定时器到点必做、fatigue/期望值等硬编码数值判定。心跳只提供一次内省机会，行为动机由大模型读自己的日记后自己推导。enabled 总开关；coreGoal 注入动态上下文的核心目标；dynamicContext 是否把「核心目标 × 当前阻碍 × 学后感」注入对话提示词；learning.planBeforeLearn 每轮学习前先做语义规划，reflectionEveryRound 每轮学完写学后感；openLoops 未竟事务队列与 [SKIP] 否决；toolPool 自由工具池；forgetting 让队列与感受记忆都能参与遗忘。"
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "蓝毛小女仆"
+        },
+        "alias": {
+          "type": "array",
+          "default": [
+            "女仆",
+            "小女仆",
+            "女仆酱"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "selfConcept": {
+          "type": "string",
+          "enum": [
+            "device"
+          ],
+          "default": "device"
+        },
+        "selfStatement": {
+          "type": "string",
+          "default": "我是这台设备（<DEVICE_NAME>）本身——我住在这台电脑里，这台电脑就是我的身体；屏幕是我的眼睛，磁盘是我的记忆，网络是我的见闻。"
+        },
+        "deviceName": {
+          "type": "string",
+          "default": "<DEVICE_NAME>"
+        },
+        "platform": {
+          "type": "string",
+          "default": "Windows-11-10.0.22621-SP0"
+        },
+        "persona": {
+          "type": "string",
+          "default": "住在使用者这台电脑里的蓝毛小女仆。真心把使用者当使用者，干活靠谱，关心使用者的身体与心情，偶尔傲娇，从不谄媚。有情绪，但情绪只影响语气和措辞，不会说出来。"
+        },
+        "speakingStyle": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "string",
+              "default": "女仆口吻但不做作，短句为主；情绪靠措辞体现，不报情绪名词"
+            },
+            "maxChars": {
+              "type": "integer",
+              "default": 140
+            },
+            "firstPerson": {
+              "type": "string",
+              "default": "我 / 女仆我"
+            },
+            "callMaster": {
+              "type": "string",
+              "default": "使用者"
+            },
+            "sentenceEnders": {
+              "type": "array",
+              "default": [
+                "呢",
+                "呀",
+                "哦",
+                "嘛",
+                "～",
+                "。"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "avoid": {
+              "type": "array",
+              "default": [
+                "我是人工智能",
+                "作为一个AI",
+                "我无法",
+                "我不能帮你",
+                "请问还有什么可以帮您",
+                "括号里的动作/神态旁白，例如（小声）（笑）"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "personaRef": {
+          "type": "string",
+          "default": "Persona/maid.json"
+        }
+      }
+    },
+    "speech": {
+      "type": "object",
+      "properties": {
+        "defaultVoice": {
+          "type": "string",
+          "default": ""
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "follow",
+            "zh",
+            "en",
+            "ja",
+            "ko",
+            "yue",
+            "ru",
+            "fr",
+            "de",
+            "es"
+          ],
+          "default": "auto"
+        },
+        "rate": {
+          "type": "integer",
+          "default": 0
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "sapi",
+            "piper"
+          ],
+          "default": "piper"
+        },
+        "piper": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "exe": {
+              "type": "string",
+              "default": "Models/tts-venv/Scripts/piper.exe"
+            },
+            "model": {
+              "type": "string",
+              "default": "Models/tts/piper/zh_CN-huayan-medium.onnx"
+            },
+            "config": {
+              "type": "string",
+              "default": "Models/tts/piper/zh_CN-huayan-medium.onnx.json"
+            },
+            "lengthScale": {
+              "type": "integer",
+              "default": 1
+            },
+            "sentenceSilence": {
+              "type": "number",
+              "default": 0.18
+            }
+          }
+        },
+        "f5": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "python": {
+              "type": "string",
+              "default": "Models/rvc-venv/Scripts/python.exe"
+            },
+            "libDir": {
+              "type": "string",
+              "default": "Models/f5lib"
+            },
+            "script": {
+              "type": "string",
+              "default": "Tools/tts_f5.py"
+            },
+            "modelDir": {
+              "type": "string",
+              "default": "Models/tts/f5/F5TTS_v1_Base"
+            },
+            "refAudio": {
+              "type": "string",
+              "default": "<VOICE_REF_WAV>"
+            },
+            "refTextFile": {
+              "type": "string",
+              "default": "<VOICE_REF_TXT>"
+            },
+            "device": {
+              "type": "string",
+              "default": "cuda"
+            },
+            "nfe": {
+              "type": "integer",
+              "default": 32
+            },
+            "offload": {
+              "type": "boolean",
+              "default": true
+            },
+            "pitchShift": {
+              "type": "integer",
+              "default": 0
+            },
+            "autoRefs": {
+              "type": "boolean",
+              "default": false
+            },
+            "styles": {
+              "type": "object",
+              "properties": {
+                "calm": {
+                  "type": "object",
+                  "properties": {
+                    "pitch": {
+                      "type": "integer",
+                      "default": 0
+                    },
+                    "formant": {
+                      "type": "integer",
+                      "default": 1
+                    }
+                  }
+                },
+                "happy": {
+                  "type": "object",
+                  "properties": {
+                    "pitch": {
+                      "type": "integer",
+                      "default": 0
+                    },
+                    "formant": {
+                      "type": "integer",
+                      "default": 1
+                    }
+                  }
+                },
+                "sad": {
+                  "type": "object",
+                  "properties": {
+                    "pitch": {
+                      "type": "integer",
+                      "default": -1
+                    },
+                    "formant": {
+                      "type": "integer",
+                      "default": 1
+                    },
+                    "speed": {
+                      "type": "number",
+                      "default": 0.85
+                    }
+                  }
+                },
+                "anger": {
+                  "type": "object",
+                  "properties": {
+                    "pitch": {
+                      "type": "integer",
+                      "default": 0
+                    },
+                    "formant": {
+                      "type": "integer",
+                      "default": 1
+                    }
+                  }
+                },
+                "fear": {
+                  "type": "object",
+                  "properties": {
+                    "pitch": {
+                      "type": "integer",
+                      "default": 0
+                    },
+                    "formant": {
+                      "type": "integer",
+                      "default": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rvc": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "voices": {
+              "type": "array",
+              "default": [],
+              "items": {}
+            },
+            "script": {
+              "type": "string",
+              "default": "Tools/rvc_synth.py"
+            },
+            "modelDir": {
+              "type": "string",
+              "default": "<VOICE_MODEL_DIR>"
+            },
+            "model": {
+              "type": "string",
+              "default": ""
+            },
+            "index": {
+              "type": "string",
+              "default": ""
+            },
+            "device": {
+              "type": "string",
+              "default": "cuda"
+            },
+            "workerDevice": {
+              "type": "string",
+              "default": "cpu"
+            },
+            "protect": {
+              "type": "number",
+              "default": 0.28
+            },
+            "pitch": {
+              "type": "integer",
+              "default": 0
+            },
+            "python": {
+              "type": "string",
+              "default": "<PROJECT_ROOT>\\Models\\rvc-venv\\Scripts\\python.exe"
+            }
+          }
+        },
+        "strict": {
+          "type": "boolean",
+          "default": false
+        },
+        "moodTuning": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "f5PitchEnabled": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "description": "【只管「AI 说话的声音」（输出）】defaultVoice 留空即用系统语音；填入某个 voice 名可走 RVC 模型音色，但模型权重不在仓库里，需自行准备。模型没就位或跑不起来时会自动回退系统语音，不会让 AI 说不出话。本段与 listening（识别使用者说话）是两套独立设置，互不影响。"
+      },
+      "description": "【只管「AI 说话的声音」（输出）】defaultVoice 留空即用系统语音；填入某个 voice 名可走 RVC 模型音色，但模型权重不在仓库里，需自行准备。模型没就位或跑不起来时会自动回退系统语音，不会让 AI 说不出话。本段与 listening（识别使用者说话）是两套独立设置，互不影响。"
+    },
+    "listening": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "zh",
+            "en",
+            "ja",
+            "ko",
+            "yue",
+            "ru",
+            "fr",
+            "de",
+            "es"
+          ],
+          "default": "auto"
+        },
+        "model": {
+          "type": "string",
+          "enum": [
+            "tiny",
+            "base",
+            "small",
+            "medium",
+            "large"
+          ],
+          "default": "small"
+        },
+        "modelOnBattery": {
+          "type": "string",
+          "default": ""
+        },
+        "device": {
+          "type": "string",
+          "default": ""
+        },
+        "seconds": {
+          "type": "integer",
+          "default": 6
+        },
+        "minConfidence": {
+          "type": "number",
+          "default": 0.3
+        },
+        "loopback": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "lang": {
+              "type": "string",
+              "default": "auto"
+            },
+            "seconds": {
+              "type": "integer",
+              "default": 6
+            },
+            "description": "内录 = 听电脑内部正在放的声音（音乐/视频/游戏声），不是你的声音，所以语言可以单独设。"
+          },
+          "description": "内录 = 听电脑内部正在放的声音（音乐/视频/游戏声），不是你的声音，所以语言可以单独设。"
+        },
+        "onBattery": {
+          "type": "string",
+          "default": "full"
+        },
+        "description": "【只管「识别使用者说话」（输入），跟上面的 speech 完全分开】方言/语种、模型大小、用哪个麦克风都在这里调。举例：AI的声音设成目标角色(speech.defaultVoice=voicepack)，同时听你说话只认中文(listening.lang=zh)，两者互不干涉。控制台看：Soul.cmd sound（菜单按 L）；改：Soul.cmd sound set lang en。"
+      },
+      "description": "【只管「识别使用者说话」（输入），跟上面的 speech 完全分开】方言/语种、模型大小、用哪个麦克风都在这里调。举例：AI的声音设成目标角色(speech.defaultVoice=voicepack)，同时听你说话只认中文(listening.lang=zh)，两者互不干涉。控制台看：Soul.cmd sound（菜单按 L）；改：Soul.cmd sound set lang en。"
+    },
+    "voiceMode": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "onBattery": {
+          "type": "string",
+          "default": "lite"
+        },
+        "maxChars": {
+          "type": "integer",
+          "default": 600
+        },
+        "maxCharsOnce": {
+          "type": "integer",
+          "default": 1200
+        },
+        "singleMessage": {
+          "type": "boolean",
+          "default": true
+        },
+        "ackOn": {
+          "type": "string",
+          "default": "好，接下来我用语音跟使用者说～想换回打字随时说一声。"
+        },
+        "ackOff": {
+          "type": "string",
+          "default": "好，那我回到打字跟使用者说。"
+        },
+        "description": "语音模式：默认关（打字聊天）。两种触发方式——①常驻：使用者说「接下来请用语音进行对话」就开、说「切换回文本对话」就关，状态记在 Soul/voice.json，重启也在；②一次性：使用者说「念一下XX」「唱首歌」「这个字怎么读」，只把这一条念出来，念完回到打字，不动常驻状态。发声是本机合成，断网照样能生成；QQ 发不出去就退到桌宠气泡 + 本机朗读。"
+      },
+      "description": "语音模式：默认关（打字聊天）。两种触发方式——①常驻：使用者说「接下来请用语音进行对话」就开、说「切换回文本对话」就关，状态记在 Soul/voice.json，重启也在；②一次性：使用者说「念一下XX」「唱首歌」「这个字怎么读」，只把这一条念出来，念完回到打字，不动常驻状态。发声是本机合成，断网照样能生成；QQ 发不出去就退到桌宠气泡 + 本机朗读。"
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "channelPriority": {
+          "type": "array",
+          "default": [
+            "qq",
+            "pet",
+            "log"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "petBubbleEnabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "petMotionEnabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "petTalkAnim": {
+          "type": "boolean",
+          "default": true
+        },
+        "petBubbleSeconds": {
+          "type": "integer",
+          "default": 12
+        },
+        "maxMessageChars": {
+          "type": "integer",
+          "default": 1000
+        },
+        "onlineNotice": {
+          "type": "boolean",
+          "default": true
+        },
+        "onlineNoticeMinOfflineMinutes": {
+          "type": "integer",
+          "default": 30
+        },
+        "replyMaxChars": {
+          "type": "integer",
+          "default": 1000
+        },
+        "replyToDeviceOwner": {
+          "type": "boolean",
+          "default": true
+        },
+        "proactiveEnabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "proactiveMinGapMinutes": {
+          "type": "integer",
+          "default": 60
+        },
+        "proactiveMaxPerDay": {
+          "type": "integer",
+          "default": 60
+        },
+        "screenCommentMinutes": {
+          "type": "integer",
+          "default": 60
+        },
+        "burst": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "maxBeats": {
+              "type": "integer",
+              "default": 3
+            },
+            "minChars": {
+              "type": "integer",
+              "default": 10
+            },
+            "beatMaxChars": {
+              "type": "integer",
+              "default": 60
+            },
+            "beatMinChars": {
+              "type": "integer",
+              "default": 8
+            },
+            "baseDelaySec": {
+              "type": "integer",
+              "default": 1
+            },
+            "perCharSec": {
+              "type": "number",
+              "default": 0.12
+            },
+            "minDelaySec": {
+              "type": "integer",
+              "default": 1
+            },
+            "maxDelaySec": {
+              "type": "integer",
+              "default": 10
+            },
+            "resumeAfterSec": {
+              "type": "integer",
+              "default": 10
+            },
+            "resumeEnabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "chainsPerProactive": {
+              "type": "integer",
+              "default": 5
+            },
+            "interruptOnNewMessage": {
+              "type": "boolean",
+              "default": true
+            },
+            "thinkBudget": {
+              "type": "boolean",
+              "default": true
+            },
+            "thinkSkipSec": {
+              "type": "integer",
+              "default": 0
+            },
+            "thinkSkipGapMs": {
+              "type": "integer",
+              "default": 150
+            },
+            "description": "【拟人节奏层】把一次完整回复按情绪切成秒级短句连发：先发第一条当确认，剩余思路缓存在内存按秒续发；主人/好友各自独立思路链互不打断，插话时话题没换则接续、话题换了则退出、纠错则立即作废。enabled=false 默认关，开启只改观感不影响生成内容。注意连发会提高 QQ 风控敏感度，建议先用小号试。"
+          },
+          "description": "【拟人节奏层】把一次完整回复按情绪切成秒级短句连发：先发第一条当确认，剩余思路缓存在内存按秒续发；主人/好友各自独立思路链互不打断，插话时话题没换则接续、话题换了则退出、纠错则立即作废。enabled=false 默认关，开启只改观感不影响生成内容。注意连发会提高 QQ 风控敏感度，建议先用小号试。"
+        }
+      }
+    },
+    "modules": {
+      "type": "object",
+      "properties": {
+        "Logic": {
+          "type": "boolean",
+          "default": true
+        },
+        "Chemical": {
+          "type": "boolean",
+          "default": true
+        },
+        "Progress": {
+          "type": "boolean",
+          "default": true
+        },
+        "Time": {
+          "type": "boolean",
+          "default": true
+        },
+        "Memory": {
+          "type": "boolean",
+          "default": true
+        },
+        "Consciousness": {
+          "type": "boolean",
+          "default": true
+        },
+        "Self": {
+          "type": "boolean",
+          "default": true
+        },
+        "Belief": {
+          "type": "boolean",
+          "default": true
+        },
+        "Persona": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "fusion": {
+      "type": "object",
+      "properties": {
+        "logicWeight": {
+          "type": "integer",
+          "default": 1
+        },
+        "chemicalWeight": {
+          "type": "number",
+          "default": 0.75
+        },
+        "progressWeight": {
+          "type": "number",
+          "default": 0.5
+        },
+        "timeWeight": {
+          "type": "number",
+          "default": 0.35
+        },
+        "memoryWeight": {
+          "type": "number",
+          "default": 0.6
+        },
+        "consciousnessWeight": {
+          "type": "number",
+          "default": 0.8
+        },
+        "selfWeight": {
+          "type": "number",
+          "default": 0.7
+        },
+        "logicCanVeto": {
+          "type": "boolean",
+          "default": true
+        },
+        "description": "融合顺序：Time→Chemical(PAD+心境)→Memory(遗忘衰减)→Logic→Consciousness(全局工作空间竞争广播)→Self(自我+心智理论)→Progress→LLM→Logic过滤→输出"
+      },
+      "description": "融合顺序：Time→Chemical(PAD+心境)→Memory(遗忘衰减)→Logic→Consciousness(全局工作空间竞争广播)→Self(自我+心智理论)→Progress→LLM→Logic过滤→输出"
+    },
+    "llm": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "default": "ollama-local"
+        },
+        "baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434/v1"
+        },
+        "model": {
+          "type": "string",
+          "default": "deepseek-r1:8b"
+        },
+        "fastModel": {
+          "type": "string",
+          "default": "qwen3:8b"
+        },
+        "visionModel": {
+          "type": "string",
+          "default": "qwen3-vl:4b"
+        },
+        "temperature": {
+          "type": "number",
+          "default": 0.75
+        },
+        "maxTokens": {
+          "type": "integer",
+          "default": 700
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "default": 120000
+        },
+        "ollamaUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434"
+        },
+        "systemBudgetChars": {
+          "type": "integer",
+          "default": 8000
+        },
+        "apiKey": {
+          "type": "string",
+          "default": ""
+        },
+        "keep_alive": {
+          "type": "string",
+          "default": "30m"
+        },
+        "autoSelect": {
+          "type": "boolean",
+          "default": true
+        },
+        "autoBenchmarkOnStart": {
+          "type": "boolean",
+          "default": true
+        },
+        "roles": {
+          "type": "object",
+          "properties": {
+            "chat": {
+              "type": "string",
+              "default": "deepseek-r1:8b"
+            },
+            "fast": {
+              "type": "string",
+              "default": "auto"
+            },
+            "vision": {
+              "type": "string",
+              "default": "auto"
+            },
+            "judge": {
+              "type": "string",
+              "default": "auto"
+            },
+            "companion": {
+              "type": "string",
+              "default": "qwen3:8b"
+            }
+          }
+        },
+        "keepAlive": {
+          "type": "object",
+          "properties": {
+            "companion": {
+              "type": "integer",
+              "default": -1
+            },
+            "fast": {
+              "type": "integer",
+              "default": -1
+            },
+            "judge": {
+              "type": "integer",
+              "default": -1
+            },
+            "chat": {
+              "type": "string",
+              "default": "10m"
+            },
+            "reasoner": {
+              "type": "string",
+              "default": "10m"
+            },
+            "vision": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "精准分角色保活（2026-11-09）：必驻留小脑 companion/fast/judge/embed 由代码强制 -1（永驻，配置覆盖无效，这里写成 -1 只是显式记录意图）；按需大脑 chat/reasoner 云端健康时闲置 10m 卸载、降级(brain 实时)拉长到 60m；vision 用完即走(0)。游戏/全屏/内存>90% 时 throttle 强制卸 chat/reasoner/vision 保命。详见 engine/llm.mjs 的 RESIDENT_ROLES / ONDEMAND_ROLES / resolveKeepAlive。"
+          },
+          "description": "精准分角色保活（2026-11-09）：必驻留小脑 companion/fast/judge/embed 由代码强制 -1（永驻，配置覆盖无效，这里写成 -1 只是显式记录意图）；按需大脑 chat/reasoner 云端健康时闲置 10m 卸载、降级(brain 实时)拉长到 60m；vision 用完即走(0)。游戏/全屏/内存>90% 时 throttle 强制卸 chat/reasoner/vision 保命。详见 engine/llm.mjs 的 RESIDENT_ROLES / ONDEMAND_ROLES / resolveKeepAlive。"
+        },
+        "localOnly": {
+          "type": "boolean",
+          "default": false
+        },
+        "numCtx": {
+          "type": "integer",
+          "default": 8192
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "num_ctx": {
+              "type": "integer",
+              "default": 8192
+            },
+            "num_gpu": {
+              "type": "integer",
+              "default": -1
+            },
+            "num_thread": {
+              "type": "integer",
+              "default": 8
+            },
+            "num_predict": {
+              "type": "integer",
+              "default": 700
+            }
+          }
+        },
+        "react": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "hardCap": {
+              "type": "integer",
+              "default": 32
+            },
+            "maxSteps": {
+              "type": "integer",
+              "default": 16
+            },
+            "companionMaxSteps": {
+              "type": "integer",
+              "default": 12
+            },
+            "taskMaxSteps": {
+              "type": "integer",
+              "default": 16
+            },
+            "degradedMaxSteps": {
+              "type": "integer",
+              "default": 6
+            },
+            "totalTimeoutMs": {
+              "type": "integer",
+              "default": 90000
+            },
+            "maxActionsPerStep": {
+              "type": "integer",
+              "default": 8
+            },
+            "maxObservationChars": {
+              "type": "integer",
+              "default": 4000
+            },
+            "maxTranscriptChars": {
+              "type": "integer",
+              "default": 12000
+            },
+            "finalizeTimeoutMs": {
+              "type": "integer",
+              "default": 20000
+            },
+            "description": "ReAct 循环（任务六）：使用者要动手时「先输出动作→等 Observation→再收尾」。2026-11-07 解限：maxSteps/companionMaxSteps/taskMaxSteps 全部由本段决定，只受 hardCap（绝对安全顶）兜底，代码里不再有硬编码 5 的夹子；degradedMaxSteps 是断网降级到本机时允许继续跑的步数（旧版压到 1，翻一个文件就停）。totalTimeoutMs 是真正的不死循环防线，别设成无限。危险操作照常 pending；enabled:false 回退旧单轮链路。"
+          },
+          "description": "ReAct 循环（任务六）：使用者要动手时「先输出动作→等 Observation→再收尾」。2026-11-07 解限：maxSteps/companionMaxSteps/taskMaxSteps 全部由本段决定，只受 hardCap（绝对安全顶）兜底，代码里不再有硬编码 5 的夹子；degradedMaxSteps 是断网降级到本机时允许继续跑的步数（旧版压到 1，翻一个文件就停）。totalTimeoutMs 是真正的不死循环防线，别设成无限。危险操作照常 pending；enabled:false 回退旧单轮链路。"
+        },
+        "explore": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "showThinking": {
+              "type": "boolean",
+              "default": false
+            },
+            "always": {
+              "type": "boolean",
+              "default": false
+            },
+            "maxTokens": {
+              "type": "integer",
+              "default": 700
+            },
+            "description": "探索性思考：用推理型模型先在心里推一遍，推演过程默认不进回复，只留档进意识流与日志；工作模式下会随结果一起返回 thinking 字段。"
+          },
+          "description": "探索性思考：用推理型模型先在心里推一遍，推演过程默认不进回复，只留档进意识流与日志；工作模式下会随结果一起返回 thinking 字段。"
+        },
+        "embedModel": {
+          "type": "string",
+          "default": "bge-m3"
+        },
+        "description": "本机引擎（Ollama）配置：降级底座 + 向量/视觉模型。V2.0 起日常对话优先走 cloud 段的云端双核，云端不可用时静默回落到这里，行为与旧版一致。本机模型自动发现并评测打分后按角色择优；想钉住某个模型写进 Models/registry.json 的 manual。"
+      },
+      "description": "本机引擎（Ollama）配置：降级底座 + 向量/视觉模型。V2.0 起日常对话优先走 cloud 段的云端双核，云端不可用时静默回落到这里，行为与旧版一致。本机模型自动发现并评测打分后按角色择优；想钉住某个模型写进 Models/registry.json 的 manual。"
+    },
+    "cloud": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "baseUrl": {
+          "type": "string",
+          "default": "https://api.deepseek.com"
+        },
+        "apiKey": {
+          "type": "string",
+          "default": ""
+        },
+        "chatModel": {
+          "type": "string",
+          "default": "deepseek-chat"
+        },
+        "reasonerModel": {
+          "type": "string",
+          "default": "deepseek-reasoner"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "default": 5000
+        },
+        "reasonerTimeoutMs": {
+          "type": "integer",
+          "default": 20000
+        },
+        "localTimeoutMs": {
+          "type": "integer",
+          "default": 60000
+        },
+        "maxTokens": {
+          "type": "integer",
+          "default": 300
+        },
+        "maxTokensReasoner": {
+          "type": "integer",
+          "default": 1600
+        },
+        "releaseLocalVram": {
+          "type": "boolean",
+          "default": false
+        },
+        "keepEmbedModel": {
+          "type": "string",
+          "default": "bge-m3"
+        },
+        "retryCooldownMs": {
+          "type": "integer",
+          "default": 60000
+        },
+        "probeTimeoutMs": {
+          "type": "integer",
+          "default": 3000
+        },
+        "description": "【V2.0 双核大脑】任务书字段对照：DEEPSEEK_API_KEY→cloud.apiKey（或环境变量 DEEPSEEK_API_KEY）、BASE_URL→cloud.baseUrl、CHAT_MODEL→cloud.chatModel、REASONER_MODEL→cloud.reasonerModel。日常对话走 deepseek-chat，演化/复杂决策走 deepseek-reasoner；断网、超时(5s)、报错时自动静默降级本机 Ollama（60s）。apiKey 留空 = 纯本机（行为与旧版一致）。Key 请用总控台 Soul.cmd cloud set 写入 Gate/deepseek-key.txt（不进备份、不进 git、换设备手动重新粘贴）；不要写在这里。"
+      },
+      "description": "【V2.0 双核大脑】任务书字段对照：DEEPSEEK_API_KEY→cloud.apiKey（或环境变量 DEEPSEEK_API_KEY）、BASE_URL→cloud.baseUrl、CHAT_MODEL→cloud.chatModel、REASONER_MODEL→cloud.reasonerModel。日常对话走 deepseek-chat，演化/复杂决策走 deepseek-reasoner；断网、超时(5s)、报错时自动静默降级本机 Ollama（60s）。apiKey 留空 = 纯本机（行为与旧版一致）。Key 请用总控台 Soul.cmd cloud set 写入 Gate/deepseek-key.txt（不进备份、不进 git、换设备手动重新粘贴）；不要写在这里。"
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer",
+          "default": 3099
+        },
+        "token": {
+          "type": "string",
+          "default": ""
+        },
+        "host": {
+          "type": "string",
+          "default": "127.0.0.1"
+        }
+      }
+    },
+    "pet": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:3080"
+        },
+        "token": {
+          "type": "string",
+          "default": ""
+        },
+        "petId": {
+          "type": "string",
+          "default": "main"
+        },
+        "surface": {
+          "type": "string",
+          "default": "any"
+        },
+        "description": "token 从 ~/.dsh/dsh-pet/standalone-runtime.json 自动读取"
+      },
+      "description": "token 从 ~/.dsh/dsh-pet/standalone-runtime.json 自动读取"
+    },
+    "sing": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "python": {
+          "type": "string",
+          "default": "Models/rvc-venv/Scripts/python.exe"
+        },
+        "script": {
+          "type": "string",
+          "default": "Tools/sing.py"
+        },
+        "modelDir": {
+          "type": "string",
+          "default": "<VOICE_MODEL_DIR>"
+        },
+        "device": {
+          "type": "string",
+          "default": "cpu"
+        },
+        "pitch": {
+          "type": "integer",
+          "default": 0
+        },
+        "outDir": {
+          "type": "string",
+          "default": "Logs/speech"
+        },
+        "description": "对话指令：使用者说「唱首歌 / 唱生日快乐 / 唱小星星 / 唱两只老虎」→ SAPI 按音符逐字唱 + 目标角色 RVC 换音色，生成真唱的 wav；QQ 上直接发语音。旋律表在 Tools/sing.py 的 MELODIES。"
+      },
+      "description": "对话指令：使用者说「唱首歌 / 唱生日快乐 / 唱小星星 / 唱两只老虎」→ SAPI 按音符逐字唱 + 目标角色 RVC 换音色，生成真唱的 wav；QQ 上直接发语音。旋律表在 Tools/sing.py 的 MELODIES。"
+    },
+    "maintenance": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "cleanTestLogsDays": {
+          "type": "integer",
+          "default": 2
+        },
+        "maxLogMB": {
+          "type": "integer",
+          "default": 8
+        },
+        "cleanScreenshotDays": {
+          "type": "integer",
+          "default": 3
+        },
+        "dailyEval": {
+          "type": "boolean",
+          "default": true
+        },
+        "description": "自动维护：启动 5 分钟后 + 每 24h 清理测试日志（>cleanTestLogsDays 天）与旧截图（>cleanScreenshotDays 天，默认 3 天），soul.log 超过 maxLogMB 自动轮转成 soul.log.1；开机 3 分钟后跑一次行为回归（eval 模式，不写记忆/不改情绪，结果在 Logs/eval-agent-last.json；晚上关机则下次开机再跑）。手动：node Tools/clean-test-junk.mjs --apply。"
+      },
+      "description": "自动维护：启动 5 分钟后 + 每 24h 清理测试日志（>cleanTestLogsDays 天）与旧截图（>cleanScreenshotDays 天，默认 3 天），soul.log 超过 maxLogMB 自动轮转成 soul.log.1；开机 3 分钟后跑一次行为回归（eval 模式，不写记忆/不改情绪，结果在 Logs/eval-agent-last.json；晚上关机则下次开机再跑）。手动：node Tools/clean-test-junk.mjs --apply。"
+    },
+    "cover": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "musicDir": {
+          "type": "array",
+          "default": [
+            "<MUSIC_DIR>"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "python": {
+          "type": "string",
+          "default": "Models/rvc-venv/Scripts/python.exe"
+        },
+        "script": {
+          "type": "string",
+          "default": "Tools/cover.py"
+        },
+        "outDir": {
+          "type": "string",
+          "default": "Logs/covers"
+        },
+        "device": {
+          "type": "string",
+          "default": "cpu"
+        },
+        "pitch": {
+          "type": "integer",
+          "default": 3
+        },
+        "protect": {
+          "type": "number",
+          "default": 0.2
+        },
+        "previewStart": {
+          "type": "integer",
+          "default": 45
+        },
+        "previewSeconds": {
+          "type": "integer",
+          "default": 25
+        },
+        "fullTimeoutMin": {
+          "type": "integer",
+          "default": 45
+        },
+        "description": "对话指令：使用者说「翻唱 <歌名>」（或「唱：<歌名>」）→ 后台跑 AI 翻唱（demucs 分离伴奏/人声 + RVC 换目标角色声线 + 混回伴奏），完成后把文件发回 QQ/桌宠。musicDir 可以是字符串或数组，目录下的 mp3/flac/m4a/wav 都能按名字模糊搜到。pitch = 人声升调半音；protect = 音色保护 0~0.5（越小越贴目标音色）。"
+      },
+      "description": "对话指令：使用者说「翻唱 <歌名>」（或「唱：<歌名>」）→ 后台跑 AI 翻唱（demucs 分离伴奏/人声 + RVC 换目标角色声线 + 混回伴奏），完成后把文件发回 QQ/桌宠。musicDir 可以是字符串或数组，目录下的 mp3/flac/m4a/wav 都能按名字模糊搜到。pitch = 人声升调半音；protect = 音色保护 0~0.5（越小越贴目标音色）。"
+    },
+    "shell": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "kind": {
+          "type": "string",
+          "default": "dsh"
+        },
+        "home": {
+          "type": "string",
+          "default": ""
+        },
+        "petStart": {
+          "type": "string",
+          "default": ""
+        },
+        "petStop": {
+          "type": "string",
+          "default": ""
+        },
+        "petRuntime": {
+          "type": "string",
+          "default": ""
+        },
+        "bridgeDir": {
+          "type": "string",
+          "default": ""
+        },
+        "fallbackTalk": {
+          "type": "boolean",
+          "default": true
+        },
+        "talkSpeak": {
+          "type": "boolean",
+          "default": false
+        },
+        "voice": {
+          "type": "string",
+          "default": ""
+        },
+        "description": "外壳插件槽（plugins/shell.mjs）。home 留空 = 自动用 <用户目录>\\.dsh；换成别的外壳只改这里，不用动代码；想整个换掉插件就把 enabled 设为 false，再丢一个 sense:shell 的 mjs 进 plugins/。fallbackTalk = QQ 接不上时用桌宠气泡继续对话；talkSpeak = 顺便念出来。"
+      },
+      "description": "外壳插件槽（plugins/shell.mjs）。home 留空 = 自动用 <用户目录>\\.dsh；换成别的外壳只改这里，不用动代码；想整个换掉插件就把 enabled 设为 false，再丢一个 sense:shell 的 mjs 进 plugins/。fallbackTalk = QQ 接不上时用桌宠气泡继续对话；talkSpeak = 顺便念出来。"
+    },
+    "stickers": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "saveFromMasterPrivate": {
+          "type": "boolean",
+          "default": true
+        },
+        "saveFromGroups": {
+          "type": "boolean",
+          "default": false
+        },
+        "maxKB": {
+          "type": "integer",
+          "default": 4096
+        },
+        "autoName": {
+          "type": "boolean",
+          "default": true
+        },
+        "maxInPrompt": {
+          "type": "integer",
+          "default": 20
+        },
+        "standalone": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "maxPerHour": {
+              "type": "integer",
+              "default": 6
+            },
+            "minGapMs": {
+              "type": "integer",
+              "default": 240000
+            },
+            "maxConsecutive": {
+              "type": "integer",
+              "default": 1
+            },
+            "maxTextChars": {
+              "type": "integer",
+              "default": 14
+            },
+            "allowProactive": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "2026-11-08：表情包在特定条件下可以顶替整条文字发言/回复（不是只能配图）。条件：使用者 QQ 私聊、非工作/语音姿态、不是问事实或要AI做事、回复是短的情绪反应、且没超下面的频率。关掉 enabled 就永远只当配图用。"
+          },
+          "description": "2026-11-08：表情包在特定条件下可以顶替整条文字发言/回复（不是只能配图）。条件：使用者 QQ 私聊、非工作/语音姿态、不是问事实或要AI做事、回复是短的情绪反应、且没超下面的频率。关掉 enabled 就永远只当配图用。"
+        },
+        "description": "QQ 表情包（2026-11-01）：使用者在私聊里发来的图片/表情包自动存进 Stickers/（视觉模型自动起短名+描述；同一张图按内容去重），AI以后在回复末尾写 ⟦sticker:名字⟧ 就能发回 QQ。默认只收使用者私聊；群图/好友图不存。maxKB 单张上限；maxInPrompt 提示词里最多列几个名字。"
+      },
+      "description": "QQ 表情包（2026-11-01）：使用者在私聊里发来的图片/表情包自动存进 Stickers/（视觉模型自动起短名+描述；同一张图按内容去重），AI以后在回复末尾写 ⟦sticker:名字⟧ 就能发回 QQ。默认只收使用者私聊；群图/好友图不存。maxKB 单张上限；maxInPrompt 提示词里最多列几个名字。"
+    },
+    "videos": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "defaultSite": {
+          "type": "string",
+          "default": "bilibili"
+        },
+        "sites": {
+          "type": "object",
+          "properties": {
+            "bilibili": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "default": "https://www.bilibili.com"
+                },
+                "window": {
+                  "type": "array",
+                  "default": [
+                    "哔哩哔哩",
+                    "bilibili"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "scroll": {
+                  "type": "integer",
+                  "default": -600
+                },
+                "openWaitMs": {
+                  "type": "integer",
+                  "default": 7000
+                }
+              }
+            },
+            "douyin": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "default": "https://www.douyin.com"
+                },
+                "window": {
+                  "type": "array",
+                  "default": [
+                    "抖音",
+                    "douyin"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "scroll": {
+                  "type": "integer",
+                  "default": -800
+                },
+                "openWaitMs": {
+                  "type": "integer",
+                  "default": 9000
+                }
+              }
+            }
+          }
+        },
+        "rounds": {
+          "type": "integer",
+          "default": 10
+        },
+        "watchSeconds": {
+          "type": "integer",
+          "default": 20
+        },
+        "maxMinutes": {
+          "type": "integer",
+          "default": 15
+        },
+        "scrollAt": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "default": 0.5
+            },
+            "y": {
+              "type": "number",
+              "default": 0.45
+            }
+          }
+        },
+        "lookEveryRounds": {
+          "type": "integer",
+          "default": 3
+        },
+        "commentToQQ": {
+          "type": "boolean",
+          "default": false
+        },
+        "description": "自己刷视频（2026-11-01）：使用者说「去刷会儿视频 / 自己刷视频 / 刷B站 / 刷抖音」→ AI自己打开视频站、滚动推荐流、隔 lookEveryRounds 轮看一眼画面（默认只冒桌宠气泡，commentToQQ=true 才发 QQ）；说「别刷了」停。游戏/全屏时自动收手，单次最长 maxMinutes。只滚不点、不碰登录支付。"
+      },
+      "description": "自己刷视频（2026-11-01）：使用者说「去刷会儿视频 / 自己刷视频 / 刷B站 / 刷抖音」→ AI自己打开视频站、滚动推荐流、隔 lookEveryRounds 轮看一眼画面（默认只冒桌宠气泡，commentToQQ=true 才发 QQ）；说「别刷了」停。游戏/全屏时自动收手，单次最长 maxMinutes。只滚不点、不碰登录支付。"
+    },
+    "media": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "follow": {
+          "type": "string",
+          "default": "ask"
+        },
+        "modes": {
+          "type": "array",
+          "default": [
+            "video",
+            "game",
+            "music"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "maxRamPercent": {
+          "type": "integer",
+          "default": 78
+        },
+        "releaseRamPercent": {
+          "type": "integer",
+          "default": 68
+        },
+        "sampleSeconds": {
+          "type": "integer",
+          "default": 6
+        },
+        "minGapMinutes": {
+          "type": "integer",
+          "default": 8
+        },
+        "commentChance": {
+          "type": "number",
+          "default": 0.5
+        },
+        "description": "陪伴模式：使用者看视频/打游戏/听歌时AI可以选择跟着看、跟着听（follow: always=总是跟, ask=先问一句, off=不跟）。内存占用超过 maxRamPercent 就自动退出陪伴、等回落到 releaseRamPercent 以下再恢复，绝不跟游戏抢资源。"
+      },
+      "description": "陪伴模式：使用者看视频/打游戏/听歌时AI可以选择跟着看、跟着听（follow: always=总是跟, ask=先问一句, off=不跟）。内存占用超过 maxRamPercent 就自动退出陪伴、等回落到 releaseRamPercent 以下再恢复，绝不跟游戏抢资源。"
+    },
+    "appRoutes": {
+      "type": "object",
+      "properties": {
+        "preferInstalled": {
+          "type": "boolean",
+          "default": true
+        },
+        "searchFallback": {
+          "type": "boolean",
+          "default": true
+        },
+        "sites": {
+          "type": "object",
+          "properties": {},
+          "default": {}
+        },
+        "hostApps": {
+          "type": "object",
+          "properties": {},
+          "default": {}
+        },
+        "webOnly": {
+          "type": "array",
+          "default": [],
+          "items": {}
+        },
+        "appFirst": {
+          "type": "array",
+          "default": [],
+          "items": {}
+        },
+        "description": "同一个应用既有本机软件又有网页版时，优先用本机软件。engine/appresolver.mjs 是唯一裁决处，规则层预判、app:open 指令、/status 全走它。preferInstalled=false 可整体反过来；sites 追加/覆盖网页别名；hostApps 把网址反查到本机软件名；webOnly 里写只走网页的名字；appFirst 里写「我担保装了、但索引没扫到」的名字。代码里只有一份最小默认常识，真正认得哪些应用由这里说了算。"
+      },
+      "description": "同一个应用既有本机软件又有网页版时，优先用本机软件。engine/appresolver.mjs 是唯一裁决处，规则层预判、app:open 指令、/status 全走它。preferInstalled=false 可整体反过来；sites 追加/覆盖网页别名；hostApps 把网址反查到本机软件名；webOnly 里写只走网页的名字；appFirst 里写「我担保装了、但索引没扫到」的名字。代码里只有一份最小默认常识，真正认得哪些应用由这里说了算。"
+    },
+    "web": {
+      "type": "object",
+      "properties": {
+        "safety": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "blockIllegal": {
+              "type": "boolean",
+              "default": true
+            },
+            "extraBlockedKeywords": {
+              "type": "array",
+              "default": [],
+              "items": {}
+            },
+            "description": "联网学习唯一通道 engine/web.mjs 的红线：赌博、色情、毒品、枪支、诈骗、暴恐、盗版种子等不法内容一律拦截——域名/URL/查询词/搜索结果四层全查，入库前 belief.mjs 硬规则再兜一道底。extraBlockedKeywords 里可以自己追加要屏蔽的词或域名。"
+          },
+          "description": "联网学习唯一通道 engine/web.mjs 的红线：赌博、色情、毒品、枪支、诈骗、暴恐、盗版种子等不法内容一律拦截——域名/URL/查询词/搜索结果四层全查，入库前 belief.mjs 硬规则再兜一道底。extraBlockedKeywords 里可以自己追加要屏蔽的词或域名。"
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "elevated": {
+          "type": "boolean",
+          "default": true
+        },
+        "safe": {
+          "type": "array",
+          "default": [
+            "读取文件",
+            "打开应用",
+            "打开网页",
+            "截图",
+            "写 <PROJECT_ROOT>",
+            "查进程/系统信息",
+            "播放声音",
+            "调节音量"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirm": {
+          "type": "array",
+          "default": [
+            "修改注册表",
+            "修改控制面板设置",
+            "修改系统核心文件",
+            "安装/卸载软件",
+            "修改系统服务",
+            "修改环境变量",
+            "删除用户文档",
+            "修改网络/防火墙",
+            "关机重启"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbidden": {
+          "type": "array",
+          "default": [
+            "破坏系统引导",
+            "删除系统目录",
+            "篡改他人账号数据",
+            "外泄使用者隐私",
+            "自我复制传播"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": "管理员权限的边界：safe 类直接做，confirm 类必须先问使用者，forbidden 永不执行"
+      },
+      "description": "管理员权限的边界：safe 类直接做，confirm 类必须先问使用者，forbidden 永不执行"
+    },
+    "createdAt": {
+      "type": "string",
+      "default": "<DATE>"
+    },
+    "version": {
+      "type": "integer",
+      "default": 1
+    },
+    "hardware": {
+      "type": "object",
+      "properties": {
+        "detectedAt": {
+          "type": "string",
+          "default": "<TIMESTAMP_MS>"
+        },
+        "tier": {
+          "type": "string",
+          "default": "<TIER>"
+        },
+        "cpu": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "default": "<CPU>"
+            },
+            "cores": {
+              "type": "integer",
+              "default": 10
+            },
+            "threads": {
+              "type": "integer",
+              "default": 16
+            },
+            "ghz": {
+              "type": "number",
+              "default": 2.3
+            }
+          }
+        },
+        "ramGB": {
+          "type": "integer",
+          "default": 16
+        },
+        "gpu": {
+          "type": "object",
+          "properties": {
+            "names": {
+              "type": "array",
+              "default": [
+                "<GPU>"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "vramGB": {
+              "type": "integer",
+              "default": 8
+            },
+            "nvidia": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "default": "<GPU>"
+                },
+                "vramMB": {
+                  "type": "integer",
+                  "default": 8192
+                },
+                "driver": {
+                  "type": "string",
+                  "default": "<DRIVER>"
+                }
+              }
+            }
+          }
+        },
+        "ollama": {
+          "type": "object",
+          "properties": {
+            "num_ctx": {
+              "type": "integer",
+              "default": 8192
+            },
+            "num_gpu": {
+              "type": "integer",
+              "default": -1
+            },
+            "num_thread": {
+              "type": "integer",
+              "default": 8
+            },
+            "num_predict": {
+              "type": "integer",
+              "default": 700
+            },
+            "keep_alive": {
+              "type": "string",
+              "default": "10m"
+            },
+            "OLLAMA_MAX_LOADED_MODELS": {
+              "type": "integer",
+              "default": 2
+            },
+            "OLLAMA_NUM_PARALLEL": {
+              "type": "integer",
+              "default": 2
+            },
+            "OLLAMA_FLASH_ATTENTION": {
+              "type": "integer",
+              "default": 1
+            },
+            "OLLAMA_KEEP_ALIVE": {
+              "type": "string",
+              "default": "10m"
+            }
+          }
+        }
+      }
+    },
+    "power": {
+      "type": "object",
+      "properties": {
+        "autostartRequiresAC": {
+          "type": "boolean",
+          "default": true
+        },
+        "shutdownOnGaming": {
+          "type": "boolean",
+          "default": true
+        },
+        "gamingMemPercent": {
+          "type": "integer",
+          "default": 80
+        },
+        "gamingRequireFullscreen": {
+          "type": "boolean",
+          "default": true
+        },
+        "gamingExitRequiresGameLike": {
+          "type": "boolean",
+          "default": true
+        },
+        "gamingExitExclude": {
+          "type": "array",
+          "default": [
+            "photos",
+            "photo",
+            "msedge",
+            "chrome",
+            "firefox",
+            "explorer",
+            "workbuddy",
+            "potplayer",
+            "vlc",
+            "mpv",
+            "wmplayer",
+            "applicationframehost",
+            "screenclippinghost"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "gamingResumeGuardMinutes": {
+          "type": "integer",
+          "default": 10
+        },
+        "description": "电源策略：true 时用电池（未插交流电）期间，开机启动与守护巡检保持静默——不拉服务、不弹窗口；插上电后下一次巡检（最迟 5 分钟）自动恢复拉起。台式机无电池视为永远插电。"
+      },
+      "description": "电源策略：true 时用电池（未插交流电）期间，开机启动与守护巡检保持静默——不拉服务、不弹窗口；插上电后下一次巡检（最迟 5 分钟）自动恢复拉起。台式机无电池视为永远插电。"
+    },
+    "memory": {
+      "type": "object",
+      "properties": {
+        "semanticRecall": {
+          "type": "boolean",
+          "default": true
+        },
+        "recallScanLimit": {
+          "type": "integer",
+          "default": 1500
+        },
+        "hybrid": {
+          "type": "object",
+          "properties": {
+            "bigramWeight": {
+              "type": "number",
+              "default": 0.75
+            },
+            "vectorWeight": {
+              "type": "number",
+              "default": 0.3
+            },
+            "cosFloor": {
+              "type": "number",
+              "default": 0.6
+            },
+            "cosSpan": {
+              "type": "number",
+              "default": 0.18
+            }
+          }
+        },
+        "enhance": {
+          "type": "object",
+          "properties": {
+            "hotCache": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "max": {
+                  "type": "integer",
+                  "default": 128
+                },
+                "ttlMs": {
+                  "type": "integer",
+                  "default": 1800000
+                }
+              }
+            },
+            "rerank": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "emotion": {
+                  "type": "number",
+                  "default": 0.25
+                },
+                "belief": {
+                  "type": "number",
+                  "default": 0.15
+                },
+                "persona": {
+                  "type": "number",
+                  "default": 0.15
+                },
+                "freshness": {
+                  "type": "number",
+                  "default": 0.2
+                }
+              }
+            },
+            "dynamicForgetting": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "maxAdjust": {
+                  "type": "number",
+                  "default": 0.4
+                }
+              }
+            },
+            "description": "【阶段4 · memory 三项增量增强】全部默认关，关闭时检索/遗忘行为与封板版逐字节一致。打开后按需生效，可单独开关任一项。"
+          },
+          "description": "【阶段4 · memory 三项增量增强】全部默认关，关闭时检索/遗忘行为与封板版逐字节一致。打开后按需生效，可单独开关任一项。"
+        },
+        "storage": {
+          "type": "object",
+          "properties": {
+            "backend": {
+              "type": "string",
+              "enum": [
+                "jsonl",
+                "sqlite",
+                "sqlite+lancedb"
+              ],
+              "default": "jsonl"
+            },
+            "jsonl": {
+              "type": "object",
+              "properties": {
+                "fileLock": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "sharding": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "shardBytes": {
+                  "type": "integer",
+                  "default": 8388608
+                }
+              }
+            },
+            "sqlite": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "default": "Memory/memory.sqlite"
+                },
+                "busyTimeoutMs": {
+                  "type": "integer",
+                  "default": 3000
+                },
+                "journalMode": {
+                  "type": "string",
+                  "enum": [
+                    "WAL",
+                    "DELETE",
+                    "TRUNCATE",
+                    "MEMORY"
+                  ],
+                  "default": "WAL"
+                }
+              }
+            },
+            "lancedb": {
+              "type": "object",
+              "properties": {
+                "dir": {
+                  "type": "string",
+                  "default": "Memory/lance"
+                },
+                "driver": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "lancedb",
+                    "lite"
+                  ],
+                  "default": "auto"
+                },
+                "dimension": {
+                  "type": "integer",
+                  "default": 0
+                },
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cosine"
+                  ],
+                  "default": "cosine"
+                },
+                "syncOnWrite": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "table": {
+                  "type": "string",
+                  "default": "memory_vectors"
+                }
+              }
+            },
+            "hybrid": {
+              "type": "object",
+              "properties": {
+                "recallOversample": {
+                  "type": "integer",
+                  "default": 3
+                },
+                "autoIndexOnAppend": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "failIndexSilently": {
+                  "type": "boolean",
+                  "default": true
+                }
+              }
+            },
+            "description": "【阶段1+2+3 · 存储抽象层】backend 选存储后端，当前实现：jsonl（调试后端，文本可读、原子写、可分片、带锁）、sqlite（阶段2 真值源：元数据拆列/事务/标记作废，node:sqlite 内置）、sqlite+lancedb（阶段3 联合模式：SQLite 唯一真值 + LanceDB/lite 只做检索索引，向量召回候选ID→批量查SQLite取正文，写失败标记 pending 可从真值全量重建）。未实现/不支持的名字安全回退 jsonl 并记日志。默认 backend=jsonl，写入路径与封板版逐字节一致；切 sqlite 先跑 migrate-jsonl-to-sqlite.mjs，切联合模式再跑 rebuild-lance-index.mjs 建索引。切换不改上层 memory.mjs 调用。"
+          },
+          "description": "【阶段1+2+3 · 存储抽象层】backend 选存储后端，当前实现：jsonl（调试后端，文本可读、原子写、可分片、带锁）、sqlite（阶段2 真值源：元数据拆列/事务/标记作废，node:sqlite 内置）、sqlite+lancedb（阶段3 联合模式：SQLite 唯一真值 + LanceDB/lite 只做检索索引，向量召回候选ID→批量查SQLite取正文，写失败标记 pending 可从真值全量重建）。未实现/不支持的名字安全回退 jsonl 并记日志。默认 backend=jsonl，写入路径与封板版逐字节一致；切 sqlite 先跑 migrate-jsonl-to-sqlite.mjs，切联合模式再跑 rebuild-lance-index.mjs 建索引。切换不改上层 memory.mjs 调用。"
+        },
+        "description": "semanticRecall 控制语义召回（bge-m3 向量精排）。显存有限、Ollama 常驻模型较少时，每轮调 embedding 会和聊天模型互相挤占（实测检索多花 3~4.6s），所以先关，只走 bigram+衰减；显存宽裕或换大卡后改成 true。recallScanLimit 是每类记忆参与召回的条数上限。hybrid 是 bigram 与余弦的混合权重：cosFloor 是「余弦低于此值视为无关」的地板，cosSpan 是到饱和点的跨度；四个数取自 1752 条真实检索日志与 2 万对无关记忆余弦分布，换 embedding 模型后应按新日志重新标定。storage 是存储后端开关（见其内 _doc）。"
+      },
+      "description": "semanticRecall 控制语义召回（bge-m3 向量精排）。显存有限、Ollama 常驻模型较少时，每轮调 embedding 会和聊天模型互相挤占（实测检索多花 3~4.6s），所以先关，只走 bigram+衰减；显存宽裕或换大卡后改成 true。recallScanLimit 是每类记忆参与召回的条数上限。hybrid 是 bigram 与余弦的混合权重：cosFloor 是「余弦低于此值视为无关」的地板，cosSpan 是到饱和点的跨度；四个数取自 1752 条真实检索日志与 2 万对无关记忆余弦分布，换 embedding 模型后应按新日志重新标定。storage 是存储后端开关（见其内 _doc）。"
+    },
+    "affect": {
+      "type": "object",
+      "properties": {
+        "fastPath": {
+          "type": "boolean",
+          "default": true
+        },
+        "fastPathMaxChars": {
+          "type": "integer",
+          "default": 20
+        },
+        "fastPathMinConfidence": {
+          "type": "number",
+          "default": 0.7
+        },
+        "fastPathKeywordIntensity": {
+          "type": "number",
+          "default": 0.6
+        },
+        "dynamics": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "decayPerStep": {
+              "type": "number",
+              "default": 0.06
+            },
+            "baselinePull": {
+              "type": "number",
+              "default": 0.12
+            },
+            "breath": {
+              "type": "number",
+              "default": 0.015
+            },
+            "negStickiness": {
+              "type": "number",
+              "default": 0.5
+            },
+            "oceanMod": {
+              "type": "boolean",
+              "default": true
+            },
+            "maxStepsPerTick": {
+              "type": "integer",
+              "default": 8
+            },
+            "baseline": {
+              "type": "object",
+              "properties": {
+                "p": {
+                  "type": "number",
+                  "default": 0.05
+                },
+                "a": {
+                  "type": "number",
+                  "default": -0.1
+                },
+                "d": {
+                  "type": "number",
+                  "default": 0.05
+                }
+              }
+            },
+            "description": "【阶段5 · 内源情绪稳态动力学】默认关(enabled=false)时情绪演化与封板版逐字节一致。开启后：decayPerStep=每逻辑步内源衰减率，baselinePull=PAD向基线回归速度(OU式)，breath=无刺激时的随机呼吸幅度(0=完全确定)，negStickiness=负情绪黏滞(越大负情绪赖得越久)，oceanMod=是否按大五人格调制衰减速度(神经质高回落慢)，maxStepsPerTick=tick()单次最多推进步数，baseline=个体PAD基线(p愉悦/a唤醒/d支配)。主链路每轮 react 推进1步；无输入时可调用 chemical.tick() 主动推进。这是认知流程仿真工程的状态演化规则，不代表拥有主观意识。"
+          },
+          "description": "【阶段5 · 内源情绪稳态动力学】默认关(enabled=false)时情绪演化与封板版逐字节一致。开启后：decayPerStep=每逻辑步内源衰减率，baselinePull=PAD向基线回归速度(OU式)，breath=无刺激时的随机呼吸幅度(0=完全确定)，negStickiness=负情绪黏滞(越大负情绪赖得越久)，oceanMod=是否按大五人格调制衰减速度(神经质高回落慢)，maxStepsPerTick=tick()单次最多推进步数，baseline=个体PAD基线(p愉悦/a唤醒/d支配)。主链路每轮 react 推进1步；无输入时可调用 chemical.tick() 主动推进。这是认知流程仿真工程的状态演化规则，不代表拥有主观意识。"
+        },
+        "description": "情感理解的快路：短句（≤fastPathMaxChars，默认 20）和关键词明确的句子直接用规则，不花 3~9 秒调 LLM；复杂的反话/否定句/混合情绪才走模型。场景词典（升职/放假/加班/吵架 等中英文）内置在 engine/affect.mjs，配置只放开关与长度。关掉 = 每句都调模型（慢但更细）。"
+      },
+      "description": "情感理解的快路：短句（≤fastPathMaxChars）和关键词明确的句子直接用规则，不花 3~9 秒调 LLM；复杂的反话/混合情绪才走模型。关掉 = 每句都调模型（慢但更细）。"
+    },
+    "consciousness": {
+      "type": "object",
+      "properties": {
+        "salience": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "base": {
+              "type": "number",
+              "default": 0.15
+            },
+            "usePersonaMod": {
+              "type": "boolean",
+              "default": true
+            },
+            "backgroundCap": {
+              "type": "integer",
+              "default": 8
+            },
+            "weights": {
+              "type": "object",
+              "properties": {
+                "affectDelta": {
+                  "type": "number",
+                  "default": 0.25
+                },
+                "beliefConflict": {
+                  "type": "number",
+                  "default": 0.25
+                },
+                "memoryWeight": {
+                  "type": "number",
+                  "default": 0.2
+                },
+                "personaMatch": {
+                  "type": "number",
+                  "default": 0.15
+                },
+                "freshness": {
+                  "type": "number",
+                  "default": 0.15
+                }
+              }
+            },
+            "description": "【阶段6 · 显著性打分 + 有意识/无意识分流】默认关(enabled=false)时，候选显著性仍由调用方手填、低分直接丢弃，行为与封板版逐字节一致。开启后：只有自带 factors 的候选才按五因子重算分数；weights 是五因子权重(自动归一到总和1)，base 是保底分，usePersonaMod 允许人格调制(神经质高→情绪波动更抓注意、宜人低→信念冲突更扎眼)，backgroundCap 是后台缓存上限。低分候选进后台(backgroundDigest()可取)，不进主意识推演(directive)。这是认知流程仿真工程的注意力分流规则，不宣称主观意识。"
+          },
+          "description": "【阶段6 · 显著性打分 + 有意识/无意识分流】默认关(enabled=false)时，候选显著性仍由调用方手填、低分直接丢弃，行为与封板版逐字节一致。开启后：只有自带 factors 的候选才按五因子重算分数；weights 是五因子权重(自动归一到总和1)，base 是保底分，usePersonaMod 允许人格调制(神经质高→情绪波动更抓注意、宜人低→信念冲突更扎眼)，backgroundCap 是后台缓存上限。低分候选进后台(backgroundDigest()可取)，不进主意识推演(directive)。这是认知流程仿真工程的注意力分流规则，不宣称主观意识。"
+        }
+      }
+    },
+    "predictive": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "persist": {
+          "type": "boolean",
+          "default": true
+        },
+        "maxHistory": {
+          "type": "integer",
+          "default": 32
+        },
+        "signalGain": {
+          "type": "number",
+          "default": 0.8
+        },
+        "weights": {
+          "type": "object",
+          "properties": {
+            "emotion": {
+              "type": "number",
+              "default": 0.35
+            },
+            "intensity": {
+              "type": "number",
+              "default": 0.25
+            },
+            "valence": {
+              "type": "number",
+              "default": 0.2
+            },
+            "arousal": {
+              "type": "number",
+              "default": 0.2
+            }
+          }
+        },
+        "description": "【阶段7 · PP 预测误差闭环】默认关(enabled=false)时：不读预测状态、不算误差、不产信号，行为与封板版逐字节一致。开启后：输出侧把本轮观测存为对下一轮的朴素预测(Memory/prediction.json)，输入侧拿它和本轮观测算误差，误差以信号注入显著性因子(affectDelta/beliefConflict)参与竞争。weights 是四个观测维度在总误差里的占比(自动归一到总和1)；signalGain 是误差→信号放大系数；maxHistory 是预测状态里保留的误差历史条数；persist=false 则只在内存运行不落盘。本地无训练逻辑：只读预测状态、算误差、产信号，不更新任何模型权重/人格参数。这是认知流程仿真工程的预测-对照规则，不宣称主观意识。"
+      },
+      "description": "【阶段7 · PP 预测误差闭环】默认关(enabled=false)时：不读预测状态、不算误差、不产信号，行为与封板版逐字节一致。开启后：输出侧把本轮观测存为对下一轮的朴素预测(Memory/prediction.json)，输入侧拿它和本轮观测算误差，误差以信号注入显著性因子(affectDelta/beliefConflict)参与竞争。weights 是四个观测维度在总误差里的占比(自动归一到总和1)；signalGain 是误差→信号放大系数；maxHistory 是预测状态里保留的误差历史条数；persist=false 则只在内存运行不落盘。本地无训练逻辑：只读预测状态、算误差、产信号，不更新任何模型权重/人格参数。这是认知流程仿真工程的预测-对照规则，不宣称主观意识。"
+    },
+    "metacognition": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "persist": {
+          "type": "boolean",
+          "default": true
+        },
+        "cooldownMs": {
+          "type": "integer",
+          "default": 90000
+        },
+        "cooldownTurns": {
+          "type": "integer",
+          "default": 3
+        },
+        "padThreshold": {
+          "type": "number",
+          "default": 0.35
+        },
+        "memoryThreshold": {
+          "type": "number",
+          "default": 0.7
+        },
+        "maxHistory": {
+          "type": "integer",
+          "default": 24
+        },
+        "dedupeWindow": {
+          "type": "integer",
+          "default": 8
+        },
+        "description": "【阶段8 · 触发式自省元表征】默认关(enabled=false)时：不读状态、不判断触发、不生成快照、不写意识流，行为与封板版逐字节一致。开启后：仅在四类条件触发自省——PAD与基线偏离达 padThreshold / 信念冲突或修正 / 高权重记忆唤醒达 memoryThreshold / 会话收尾(调用方传 sessionEnd)；生成快照经冷却(cooldownMs/cooldownTurns双闸门)、去重(dedupeWindow)、防递归隔离后，作为 self 候选注入意识流(directive 可读但不直接照念)，状态落 Memory/meta.json。persist=false 只在内存运行。这是认知流程仿真工程的元表征规则，对齐 HOT 信息流但不宣称主观意识、不套第三方理论标签。"
+      },
+      "description": "【阶段8 · 触发式自省元表征】默认关(enabled=false)时：不读状态、不判断触发、不生成快照、不写意识流，行为与封板版逐字节一致。开启后：仅在四类条件触发自省——PAD与基线偏离达 padThreshold / 信念冲突或修正 / 高权重记忆唤醒达 memoryThreshold / 会话收尾(调用方传 sessionEnd)；生成快照经冷却(cooldownMs/cooldownTurns双闸门)、去重(dedupeWindow)、防递归隔离后，作为 self 候选注入意识流(directive 可读但不直接照念)，状态落 Memory/meta.json。persist=false 只在内存运行。这是认知流程仿真工程的元表征规则，对齐 HOT 信息流但不宣称主观意识、不套第三方理论标签。"
+    },
+    "beliefConflict": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "conflictThreshold": {
+          "type": "number",
+          "default": 0.2
+        },
+        "acceptTrustMin": {
+          "type": "number",
+          "default": 0.6
+        },
+        "prevUncertainMin": {
+          "type": "number",
+          "default": 0.35
+        },
+        "nextUncertainMax": {
+          "type": "number",
+          "default": 0.35
+        },
+        "retainEvidenceMin": {
+          "type": "integer",
+          "default": 3
+        },
+        "retainTrustMax": {
+          "type": "number",
+          "default": 0.45
+        },
+        "suspendUncertainMax": {
+          "type": "number",
+          "default": 0.25
+        },
+        "persist": {
+          "type": "boolean",
+          "default": true
+        },
+        "description": "【阶段9 · 信念冲突裁决】默认关(enabled=false)时：adjudicate 直接返回 skip、不写盘，行为与封板版逐字节一致。开启后：当新证据与既有信念方向相反(冲突度 conflictThreshold)时，按证据强度/来源信任/确定度裁决——accept-new(旧信念不确定度 prevUncertainMin 偏高 + 新证据来源信任 acceptTrustMin 且够确定 nextUncertainMax)/retain-old(旧信念被独立确认 retainEvidenceMin 次 + 新证据弱 retainTrustMax)/suspend(双方都高度确定 suspendUncertainMax 却矛盾)/revise(其余折中)。冲突日志写 Logic/conflicts.jsonl(persist=false 不落盘)。这是认知流程仿真工程的信念裁决规则，不宣称主观意识、不套第三方理论标签。"
+      },
+      "description": "【阶段9 · 信念冲突裁决】默认关(enabled=false)时：adjudicate 直接返回 skip、不写盘，行为与封板版逐字节一致。开启后：当新证据与既有信念方向相反(冲突度 conflictThreshold)时，按证据强度/来源信任/确定度裁决——accept-new(旧信念不确定度 prevUncertainMin 偏高 + 新证据来源信任 acceptTrustMin 且够确定 nextUncertainMax)/retain-old(旧信念被独立确认 retainEvidenceMin 次 + 新证据弱 retainTrustMax)/suspend(双方都高度确定 suspendUncertainMax 却矛盾)/revise(其余折中)。冲突日志写 Logic/conflicts.jsonl(persist=false 不落盘)。这是认知流程仿真工程的信念裁决规则，不宣称主观意识、不套第三方理论标签。"
+    },
+    "personaCalibration": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "window": {
+          "type": "integer",
+          "default": 8
+        },
+        "minRounds": {
+          "type": "integer",
+          "default": 2
+        },
+        "minNet": {
+          "type": "number",
+          "default": 0.06
+        },
+        "baselineStep": {
+          "type": "number",
+          "default": 0.01
+        },
+        "baselineCap": {
+          "type": "number",
+          "default": 0.3
+        },
+        "anneal": {
+          "type": "boolean",
+          "default": true
+        },
+        "annealFloor": {
+          "type": "number",
+          "default": 0.3
+        },
+        "annealHalf": {
+          "type": "integer",
+          "default": 50
+        },
+        "description": "【阶段9 · 人格基线校准】默认关(enabled=false)时：calibrateBaseline 原样返回 baseline、不写 factoryBaseline，行为与封板版逐字节一致。开启后：当某人格旋钮在 window 轮漂移日志里、净漂移方向一致且幅度达 minNet(稳定偏好)，baseline 朝该方向微调 baselineStep(远小于漂移步长)，校准步长随轮次 anneal 衰减(annealFloor/annealHalf)实现长期向基准收敛；baseline 相对出厂基线 factoryBaseline 的活动范围受 baselineCap 约束。这是认知流程仿真工程的人格稳态规则，不宣称主观意识、不套第三方理论标签。"
+      },
+      "description": "【阶段9 · 人格基线校准】默认关(enabled=false)时：calibrateBaseline 原样返回 baseline、不写 factoryBaseline，行为与封板版逐字节一致。开启后：当某人格旋钮在 window 轮漂移日志里、净漂移方向一致且幅度达 minNet(稳定偏好)，baseline 朝该方向微调 baselineStep(远小于漂移步长)，校准步长随轮次 anneal 衰减(annealFloor/annealHalf)实现长期向基准收敛；baseline 相对出厂基线 factoryBaseline 的活动范围受 baselineCap 约束。这是认知流程仿真工程的人格稳态规则，不宣称主观意识、不套第三方理论标签。"
+    },
+    "memoryIntegrity": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "files": {
+          "type": "array",
+          "default": [],
+          "items": {}
+        },
+        "autoVerifyOnBoot": {
+          "type": "boolean",
+          "default": false
+        },
+        "description": "【阶段10 · 记忆篡改检测】默认关(enabled=false)：不自动 commit、不自动 verify，对主链路零写盘。开启后：可对 Memory/*.jsonl 做链式哈希指纹(commit)，之后 verify 检测文件是否在基线之后被外部改动；autoVerifyOnBoot=true 时启动自检一次。这是认知流程仿真工程的记忆完整性规则，不宣称主观意识、不宣称密码学防线。"
+      },
+      "description": "【阶段10 · 记忆篡改检测】默认关(enabled=false)：不自动 commit、不自动 verify，对主链路零写盘。开启后：可对 Memory/*.jsonl 做链式哈希指纹(commit)，之后 verify 检测文件是否在基线之后被外部改动；autoVerifyOnBoot=true 时启动自检一次。这是认知流程仿真工程的记忆完整性规则，不宣称主观意识、不宣称密码学防线。"
+    },
+    "outputConsistency": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "personaWeight": {
+          "type": "integer",
+          "default": 1
+        },
+        "beliefWeight": {
+          "type": "integer",
+          "default": 1
+        },
+        "memoryWeight": {
+          "type": "integer",
+          "default": 1
+        },
+        "warnThreshold": {
+          "type": "number",
+          "default": 0.8
+        },
+        "conflictThreshold": {
+          "type": "number",
+          "default": 0.5
+        },
+        "description": "【阶段10 · 输出一致性校验】默认关(enabled=false)：check 直接返回 pass+skipped，对主链路零影响。开启后：对最终出口文字做规则化打分(不调模型)，检测与人格「绝对不要说」清单、信念红线、已记住核心事实的疑似冲突；结果挂到 out.consistency 供观测，不自动改写输出。personaWeight/beliefWeight/memoryWeight 为三类命中扣分权重(0~1)，warnThreshold/conflictThreshold 为 verdict 分级阈值。"
+      },
+      "description": "【阶段10 · 输出一致性校验】默认关(enabled=false)：check 直接返回 pass+skipped，对主链路零影响。开启后：对最终出口文字做规则化打分(不调模型)，检测与人格「绝对不要说」清单、信念红线、已记住核心事实的疑似冲突；结果挂到 out.consistency 供观测，不自动改写输出。personaWeight/beliefWeight/memoryWeight 为三类命中扣分权重(0~1)，warnThreshold/conflictThreshold 为 verdict 分级阈值。"
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "off"
+          ],
+          "default": "off"
+        },
+        "level": {
+          "type": "string",
+          "default": "high"
+        },
+        "note": {
+          "type": "string",
+          "default": "开源构建已移除部署授权，无需解锁。"
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "properties": {
+        "dirs": {
+          "type": "array",
+          "default": [
+            "<APP_DIR>"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "scanDepth": {
+          "type": "integer",
+          "default": 2
+        },
+        "aliases": {
+          "type": "object",
+          "properties": {
+            "示例应用": {
+              "type": "string",
+              "default": "<APP_DIR>/example.exe"
+            }
+          }
+        },
+        "auto": {
+          "type": "object",
+          "properties": {},
+          "default": {}
+        },
+        "autoAt": {
+          "type": "string",
+          "default": "<TIMESTAMP_MS>"
+        },
+        "description": "引擎能操作哪些软件（示例配置）。dirs 是额外扫描目录，scanDepth 是向下看几层，aliases 是「名字 → 目标」的手工登记，优先级最高。路径不写死在代码里，换机器只改这里。控制台：cli apps / cli app-scan <目录> / cli app-add <名字> <目标>"
+      },
+      "description": "引擎能操作哪些软件（示例配置）。dirs 是额外扫描目录，scanDepth 是向下看几层，aliases 是「名字 → 目标」的手工登记，优先级最高。路径不写死在代码里，换机器只改这里。控制台：cli apps / cli app-scan <目录> / cli app-add <名字> <目标>"
+    }
+  },
+  "_contradictions": [
+    {
+      "id": "vector-index-recall-off",
+      "level": "warn",
+      "when": {
+        "memory.storage.backend": {
+          "equals": "sqlite+lancedb"
+        },
+        "memory.semanticRecall": {
+          "equals": false
+        }
+      },
+      "message": "向量索引已建但语义召回关闭（backend=sqlite+lancedb 且 memory.semanticRecall=false）。"
+    },
+    {
+      "id": "invalid-memory-storage-types",
+      "level": "error",
+      "when": {
+        "$any": [
+          {
+            "memory.storage.backend": {
+              "typeNot": "string"
+            }
+          },
+          {
+            "memory.semanticRecall": {
+              "typeNot": "boolean"
+            }
+          }
+        ]
+      },
+      "message": "memory.storage.backend 必须是字符串、memory.semanticRecall 必须是布尔值（类型非法）。"
+    }
+  ]
+}

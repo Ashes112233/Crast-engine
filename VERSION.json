@@ -1,0 +1,61 @@
+{
+  "product": "SoulEve",
+  "version": "4.0.0",
+  "codename": "SoulEve4",
+  "sealedAt": "2026-11-09T16:45:08+08:00",
+  "patchedAt": "2026-11-27T00:00:00+08:00",
+  "status": "v4",
+  "patches": [
+    {
+      "at": "2026-11-12",
+      "change": "上线发言节流：硬上限从 30 分钟提到 60 分钟（腾讯风控要求一小时最多一次）。napcat 接入保留，未切换 llbot（待使用者决策）。"
+    },
+    {
+      "at": "2026-11-12",
+      "change": "上线招呼防踢加固：仅当账号真正离线≥30分钟（onlineNoticeMinOfflineMinutes，可配）后才打招呼，抖动/崩溃重启不发言；话术从「我上线啦（时间）」改为自然的「在吗」类打招呼（ONLINE_GREETINGS 随机选取）。配合 1 小时硬上限。"
+    }
+  ],
+  "v4": {
+    "at": "2026-11-27",
+    "note": "V4 重构：从 SoulEve3 封板基线升级，聚焦心智增强、隐私加固、工程化与学术研讨能力。",
+    "highlights": [
+      "阶段4-10 十个心智增强模块（信念冲突裁决/输出一致性默认开启，其余默认关）",
+      "存储可插拔：SQLite 真值源 + SQLite+LanceDB 联合后端（默认仍 jsonl）",
+      "processCore 巨石拆分：18 段函数 + ctx 契约（assertCtxFields）",
+      "burst 拟人节奏层：秒级短句 + 会话隔离思维链 + 插话接续 + 指代感知",
+      "学术研讨：讨论线程 + 意图路由 reasoning + 知识沉淀 + 发散思维引擎 + 假设池",
+      "隐私加固：记忆层 who 门控下沉、降级记忆标记、drain 脱敏、微量改人格冷却+回滚",
+      "工程化：golden 端到端回归、配置 JSON Schema、可观测 metrics、开关矩阵、输入面测试",
+      "性能：减少 LLM 调用（fastPath/缓存）、epilogue 分级异步、端云 token 对齐"
+    ]
+  },
+  "baseline": {
+    "test-industrial": "34/34 通过",
+    "selftest": "726 通过 / 0 失败（原 Windows 完整实例封板基线，非引擎包基线）",
+    "flock": "7/7 通过",
+    "p1-attack": "18/18 攻击全部拦截",
+    "breaker-bypass": "PASS（老漏洞未回归）"
+  },
+  "archive": {
+    "primary": "<BACKUP_ARCHIVE>",
+    "retained": "<BACKUP_ARCHIVE_LEGACY>",
+    "includesModels": true,
+    "excludes": [
+      "Memory/",
+      "Logs/",
+      "journal.jsonl",
+      ".workbuddy/memory/",
+      "*.lock",
+      "所有 *.bak / *.bak-* / 回滚点 / 版本快照",
+      "Gate/ 授权材料（license.json、deepseek-key.txt、qq-enc.json、qq-account.json、vault/、snapshots/、audit.jsonl）"
+    ]
+  },
+  "policy": {
+    "rollbackPointsKept": false,
+    "versionSnapshotsKept": false,
+    "memoryInArchive": false,
+    "legacyArchiveContainsMemory": true,
+    "legacyArchiveNote": "旧备份含 Memory/Logs/Gate，不满足「备份不含记忆」；仅本机存放，不可外传。",
+    "note": "封板后以本地备份为恢复基线；旧版快照与回滚点全部清除，不再使用 version.mjs snapshot/rollback。"
+  }
+}

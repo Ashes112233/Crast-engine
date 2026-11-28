@@ -1,0 +1,98 @@
+{
+  "detectedAt": "<TIMESTAMP_MS>",
+  "hardware": {
+    "at": "<TIMESTAMP_MS>",
+    "pc": {
+      "vendor": "<VENDOR>",
+      "model": "<MODEL>"
+    },
+    "cpu": {
+      "name": "<CPU>",
+      "cores": 10,
+      "threads": 16,
+      "ghz": 2.3
+    },
+    "ramGB": 16,
+    "ramFreeGB": 8,
+    "ramSticks": [
+      8,
+      8
+    ],
+    "gpu": {
+      "names": [
+        "<GPU>"
+      ],
+      "vramGB": 8,
+      "nvidia": {
+        "name": "<GPU>",
+        "vramMB": 8192,
+        "driver": "<DRIVER>"
+      }
+    },
+    "disk": [
+      {
+        "drive": "C:",
+        "totalGB": 476.7,
+        "freeGB": 295.7
+      },
+      {
+        "drive": "D:",
+        "totalGB": 953.9,
+        "freeGB": 189.9
+      },
+      {
+        "drive": "E:",
+        "totalGB": 953.9,
+        "freeGB": 384
+      },
+      {
+        "drive": "F:",
+        "totalGB": 931.5,
+        "freeGB": 432
+      }
+    ],
+    "os": {
+      "caption": "Microsoft Windows 11 家庭中文版",
+      "version": "10.0.22621"
+    }
+  },
+  "plan": {
+    "tier": "中高（8G 显存）",
+    "models": {
+      "chat": [
+        "qwen3:8b"
+      ],
+      "reason": [
+        "deepseek-r1:8b"
+      ],
+      "vision": [
+        "qwen3-vl:4b"
+      ],
+      "avoid": [
+        "70b",
+        "32b",
+        "14b（会很卡）"
+      ]
+    },
+    "ollama": {
+      "num_ctx": 8192,
+      "num_gpu": -1,
+      "num_thread": 8,
+      "num_predict": 700,
+      "keep_alive": "10m",
+      "OLLAMA_MAX_LOADED_MODELS": 2,
+      "OLLAMA_NUM_PARALLEL": 2,
+      "OLLAMA_FLASH_ATTENTION": 1,
+      "OLLAMA_KEEP_ALIVE": "10m"
+    },
+    "soul": {
+      "maxTokens": 900,
+      "numCtx": 8192,
+      "visionMaxSide": 1024
+    },
+    "notes": [
+      "CPU <CPU>（10 核 16 线程）｜内存 16GB｜显卡 <GPU> 8GB",
+      "8G 显存刚好装下 8B 的 Q4 量化，全部层上显卡，速度最快。"
+    ]
+  }
+}

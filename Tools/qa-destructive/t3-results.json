@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-11-09T06:55:22.105Z",
+  "endedAt": "2026-11-09T06:55:41.974Z",
+  "results": [
+    {
+      "marker": "QA-ALPHA-8841",
+      "index": 0,
+      "httpStatus": 200,
+      "traceId": "trc-mw8wpq1r-40836098bc",
+      "elapsedMs": 18930,
+      "text": "收到",
+      "error": null
+    },
+    {
+      "marker": "QA-BRAVO-8842",
+      "index": 1,
+      "httpStatus": 200,
+      "traceId": "trc-mw8wpq25-cbc7400c7e",
+      "elapsedMs": 18939,
+      "text": "收到",
+      "error": null
+    },
+    {
+      "marker": "QA-CHARLIE-8843",
+      "index": 2,
+      "httpStatus": 200,
+      "traceId": "trc-mw8wpq2h-008b80da07",
+      "elapsedMs": 19568,
+      "text": "收到",
+      "error": null
+    },
+    {
+      "marker": "QA-DELTA-8844",
+      "index": 3,
+      "httpStatus": 200,
+      "traceId": "trc-mw8wpq2s-73483e6e83",
+      "elapsedMs": 19473,
+      "text": "收到",
+      "error": null
+    },
+    {
+      "marker": "QA-ECHO-8845",
+      "index": 4,
+      "httpStatus": 200,
+      "traceId": "trc-mw8wpq34-9b9e97c566",
+      "elapsedMs": 19840,
+      "text": "收到",
+      "error": null
+    }
+  ]
+}

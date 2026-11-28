@@ -1,0 +1,43 @@
+# ===== Soul Engine OSS —— 运行时 / 私有数据，绝不入库 =====
+
+# 记忆与运行态（换一份空 Memory/ 即全新实例）
+Memory/
+Logs/
+Progress/
+Affect/
+Chemical/
+Time/
+Device/
+Gate/
+Models/
+Versions/
+
+# 运行时流水
+journal.jsonl
+audit.jsonl
+
+# 个人配置（用 *.example.json 模板自建）
+soul.json
+voice.json
+mode.json
+qq.json
+
+# 临时 / 缓存
+*.log
+*.pid
+*.tmp
+*.bak
+*.bak-*
+*.vault
+
+# 依赖 / 系统
+node_modules/
+__pycache__/
+.DS_Store
+.aider*
+
+# 封板/同步私有产物（2026-11-09 封板 V3 审计，不属开源范围）
+Tools/qa-destructive/seal*.json
+Tools/qa-destructive/seal-*.mjs
+Tools/qa-destructive/sync-*.json
+Tools/qa-destructive/sync-*.mjs

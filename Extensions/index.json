@@ -1,0 +1,34 @@
+{
+  "extensions": {
+    "daily_curiosity_log": {
+      "desc": "记录每日好奇心与学习笔记",
+      "createdAt": "2026-11-03T14:20:30.160Z",
+      "runs": 1,
+      "lastRunAt": "2026-11-03T14:20:30.162Z"
+    },
+    "curiosity_expander": {
+      "desc": "扩展每日好奇心记录并整合新知识",
+      "createdAt": "2026-11-05T16:51:30.094Z",
+      "runs": 1,
+      "lastRunAt": "2026-11-05T16:51:30.098Z"
+    },
+    "curiosity_note_taker": {
+      "desc": "记录好奇笔记并分类存储",
+      "createdAt": "2026-11-06T15:55:02.017Z",
+      "runs": 1,
+      "lastRunAt": "2026-11-06T15:55:02.020Z"
+    },
+    "cosmic_game_launcher": {
+      "desc": "launch games related to cosmic themes",
+      "createdAt": "2026-11-09T05:57:49.546Z",
+      "runs": 1,
+      "lastRunAt": "2026-11-09T05:57:49.550Z"
+    },
+    "game_curiosity_note": {
+      "desc": "记录游戏相关好奇心笔记",
+      "createdAt": "2026-11-09T16:21:11.809Z",
+      "runs": 1,
+      "lastRunAt": "2026-11-09T16:21:11.816Z"
+    }
+  }
+}

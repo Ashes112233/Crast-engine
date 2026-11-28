@@ -1,0 +1,14 @@
+{
+  "tag": "B-no-service",
+  "portBefore": false,
+  "portAfter": false,
+  "timedOut": false,
+  "elapsedMs": 428,
+  "exitCode": 1,
+  "exitSignal": null,
+  "hasAnsiRed": true,
+  "hasFatalConfigError": true,
+  "hasBomMessage": true,
+  "stdout": "",
+  "stderr": "\n\u001b[31m\u001b[1m════════════════════════════════════════════════\u001b[0m\n\u001b[31m\u001b[1m FatalConfigError —— 配置校验失败，拒绝启动 \u001b[0m\n\u001b[31m════════════════════════════════════════════════\u001b[0m\n\u001b[31m  ✗ 文件带 UTF-8 BOM 头（EF BB BF）。请用 VS Code / Node 保存为无 BOM 的 UTF-8。\u001b[0m\n\u001b[31m  修复后再启动。Fail-Fast：宁可停机，不可带病运行。\u001b[0m\n\u001b[31m════════════════════════════════════════════════\u001b[0m\n\n"
+}
