@@ -6,20 +6,25 @@
 
 [English](#english) · [设计文档](docs/DESIGN.en.md) · [对话示例](docs/examples.md) · [V5 路线图](docs/ROADMAP.md)
 
+
 ## 这是什么
 
-Soul Engine 是一套**从零设计、本地优先**的 AI 陪伴智能体引擎。它不是聊天壳：情绪、记忆、意识流、信念、自我与自我改进各自成模块，最后融合成一次回复。核心能力：
+Soul Engine 是一套从零设计、本地优先的 AI 陪伴智能体引擎。它不是聊天壳：情绪、记忆、意识流、信念、自我与自我改进各自成模块，最后融合成一次回复。V4 核心能力：
 
-- **情绪引擎**：PAD 维度 + 心境（mood）双层建模。
-- **分层记忆**：三层 × 七类，来源分级 + 防污染；好友不进长期记忆。
-- **安全网关（Gate）**：白名单 / 权限控制 / 三铁律，危险操作先问后做。
-- **ReAct 任务循环** + **模型无关 LLM 适配**（云端 / 本机 Ollama 无缝降级）。
-- **可选能力**：语音（F5 / RVC / SAPI）、视觉 / 截图、应用操作（模型权重需自备）。
-- **工业化改造**：7 项工业标准 + 真机破坏性测试。
+- **情绪引擎**：PAD 维度 + 心境（mood）双层建模，情绪影响表达与决策。
+- **分层记忆**：三层（工作 / 情节 / 语义）× 七类，来源分级 + 防污染；好友不进长期记忆；**存储可插拔**（JSONL / SQLite / SQLite+LanceDB，默认 JSONL）。
+- **安全网关（Gate）**：白名单 / 权限控制 / 三铁律，危险操作先问后做；HALT 分级停机。
+- **模型无关双核**：云端 / 本机 Ollama 无缝降级；分角色模型（快 / 深 / 判定 / 视觉）。
+- **ReAct 任务循环**：显式有限状态机 + 注入防御 + 物理熔断 + 幂等。
+- **学术研讨能力**：讨论线程 + 意图路由 + 知识沉淀 + 发散思维引擎 + 假设池。
+- **拟人节奏层（burst）**：秒级短句连发 + 会话隔离思维链 + 插话接续 + 指代感知。
+- **十个心智增强模块**（阶段 4-10）：信念冲突裁决、输出一致性校验默认开启，其余（显著性打分、预测误差、元表征、人格基线校准、记忆增强、记忆完整性）默认关。
+- **工业化工程**：7 项工业标准 + 真机破坏性测试 + golden 回归 + 配置 JSON Schema + 开关矩阵 + 全链路 TraceID。
 
-> **关于「意识」**：这里做的是心智仿真——「意识流」「自我」「灵魂」都是模块名和拟人化说法，是对认知功能的功能性建模；本系统不承诺产生主观意识，也不主张系统具有感受。
+> 关于「意识」：这里做的是心智仿真——「意识流」「自我」「灵魂」都是模块名和拟人化说法，是对认知功能的功能性建模；本系统不承诺产生主观意识，也不主张系统具有感受。
 
 完整架构见 `docs/DESIGN.en.md`。
+
 
 ## 为什么做这个
 
@@ -30,7 +35,6 @@ Soul Engine 是一套**从零设计、本地优先**的 AI 陪伴智能体引擎
 - **本地优先靠护栏落地**：白名单隔离、好友不进长期记忆、密钥不进版本库。
 
 > 一句话：**市场要的是能复制的陪伴，这一个只做给一个人。**
-
 
 ## 快速开始
 
@@ -44,21 +48,22 @@ Soul Engine 是一套**从零设计、本地优先**的 AI 陪伴智能体引擎
 **几个边界，先说清楚**：
 
 - `service.token` 必须自己生成（≥8 位随机串），模板留空，Fail-Fast 会拒绝启动。
-- `Gate/safety.json` 的路径占位符（`<USER_HOME>` / `<DRIVE_ROOT>`）要换成本机实际路径，否则白名单不命中。
-- `qq.json` 不在仓库里。要用 QQ 通道就自行创建，填 `master` / `self`；没有它，自检这 2 项跳过。
-- 自检会写运行态目录，只在全新 clone 里跑，不要在有真实记忆的实例上跑。
+- `Gate/safety.json` 的路径占位符要换成本机实际路径。
+- `qq.json` 不在仓库里。要用 QQ 通道就自行创建，填 `master` / `self`。
+- 自检会写运行态目录，只在全新 clone 里跑。
 
 ## 目录结构
 
     Soul-Engine/
-    ├── engine/            核心引擎（~70 个模块）
+    ├── engine/            核心引擎（~90 个模块）
     ├── plugins/           输入 / 输出插件（语音、视觉、shell…）
     ├── Persona/           人格模板
-    ├── Tools/             测试与开发工具
+    ├── Tools/             测试与开发工具（含破坏性测试、迁移脚本）
     ├── docs/              设计文档、示例、截图
     ├── VERSION.json       版本信息
-    ├── soul.example.json  配置模板
+    ├── soul.example.json  配置模板（含 V4 全部配置段）
     └── safety.example.json 安全网关模板
+
 
 ## 说明 / 合规
 
@@ -77,6 +82,14 @@ MIT —— 见 `LICENSE`。
 ## English
 
 Soul Engine is a from-scratch, **local-first, privacy-focused** AI companion agent engine — the open-source core of SoulEve4. It features an emotion engine (PAD + mood), layered memory with source grading, a safety gateway (whitelist / permission control / three iron rules), model-agnostic LLM adaptation with silent local fallback, an optional speech pipeline (F5 / RVC / SAPI; model weights not bundled), and an **industrial-grade hardening pass** validated by real destructive testing. See `docs/DESIGN.en.md`.
+
+**V4 highlights:**
+
+- **Pluggable storage**: JSONL (default) / SQLite source-of-truth / SQLite+LanceDB joint backend.
+- **Academic discussion**: discussion threads + intent routing + knowledge distillation + divergent thinking + hypothesis pool.
+- **Burst rhythm layer**: second-level short-sentence bursts + session-isolated chain-of-thought + interruption-aware continuation + coreference.
+- **Ten mind-enhancement modules (phases 4-10)**: belief-conflict adjudication and output-consistency check on by default, the rest off by default.
+- **Engineering**: 7 industrial standards + real destructive testing + golden regression + config JSON Schema + switch matrix + end-to-end TraceID.
 
 **On consciousness.** This is mind simulation: 'stream of consciousness', 'self' and 'soul' are module names and figurative language for functional modeling of cognitive functions. It does not guarantee subjective consciousness or felt experience.
 
